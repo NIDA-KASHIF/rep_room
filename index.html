@@ -434,29 +434,66 @@ const PD={
   ['M','3502',1,'10 each',0],['M','4580',2,'10',30],['M','1482',2,'20 sec',30],['M','0945',2,'30',30]]}};
 const PWEEK=[['up','lo','core',null,'full','rec',null],['up','lo','core','full','up2','rec',null],['up','lo','core','full','up2','lo2','rec']];
 const SECN={W:'Warm-up',M:'Main workout',F:'Finisher'};
+/* ---------- heart-safe program (cardiac) ---------- */
+Object.assign(PD,{
+ hA:{n:'Heart-safe Strength A',f:'Light machine work for the whole body, long warm-up and cool-down',it:[
+  ['W','2259',1,['10 min','10 min','10 min'],0],['W','3905',1,'10 each way',0],
+  ['M','2267',[1,2,2],'12-15',90],['M','0577',[1,2,2],'12-15',90],['M','1350',[1,2,2],'12-15',90],
+  ['M','0585',[1,2,2],'12-15',90],['M','0599',[1,2,2],'12-15',90],['M',[null,'0150','0150'],2,'12-15',90],['M',[null,null,'0597'],2,'15',90],
+  ['C','2259',1,'5 min',0],['C','1377',1,'20',0],['C','1980',1,'20',0],['C','1511',1,'20',0]]},
+ hB:{n:'Heart-safe Strength B',f:'Dumbbells, cables and gentle core, then an easy cycle',it:[
+  ['W','2138',1,'10 min',0],['W','1368',1,'10 each way',0],
+  ['M','2471',[1,2,2],'10-12',90],['M','0294',[1,2,2],'12-15',90],['M','0201',[1,2,2],'12-15',90],['M','3120',[1,2,2],'12-15',90],
+  ['M',[null,'1241','1241'],2,'8 each',60],['M',[null,'0493','0493'],2,'8-12',90],['M',[null,null,'1760'],2,'12',90],['M',[null,null,'0584'],2,'12-15',90],
+  ['C','2138',1,'5 min',0],['C','4580',1,'8',0],['C','4300',1,'20',0]]},
+ hW:{n:'Heart-safe Walk',f:'Your main heart workout: a steady walk you can talk through',it:[
+  ['W','2259',1,'5 min',0],
+  ['M','2259',1,['15-20 min','30-40 min','45-60 min'],0],['M',[null,null,'3666'],1,'10 min',0],
+  ['C','2259',1,'5 min',0],['C','1377',1,'20',0],['C','1059',1,'20',0],['C','1511',1,'20',0]]},
+ hC:{n:'Heart-safe Cycle & Stretch',f:'Easy cycling or cross-trainer, balance and stretching',it:[
+  ['W','2138',1,'5 min',0],
+  ['M',['2138','2138','2192'],1,['15 min','20-25 min','30 min'],0],['M','4420',[1,2,2],'1 min',60],['M','3905',1,'10 each way',0],
+  ['C','4580',1,'8',0],['C','0945',1,'20',0],['C','1980',1,'20',0],['C','1377',1,'20',0]]}});
+const HWEEK=[['hA','hW','hC','hA','hW','hA',null],['hA','hW','hB','hW','hA','hC',null],['hA','hW','hB','hW','hA','hW','hC']];
+const TRACK={gym:{t:'Gym program',lv:LV,wk:PWEEK,key:'lvl',plan:l=>`Power Fitness program (${LV[l]})`,
+   d:['4 days a week. Light weights, learn the movements. Stop 2–3 reps before it gets hard.','5 days a week. Moderate weights, last 1–2 reps should feel hard.','6 days a week. Heavier weights, more sets and harder finishers.']},
+ heart:{t:'❤️ Heart-safe',lv:['Stage 1','Stage 2','Stage 3'],wk:HWEEK,key:'hlvl',plan:l=>`Heart-safe program (Stage ${l+1})`,
+   d:['Starting out: short walks, 1 light set per machine, 3 strength days. For the first weeks after clearance from your cardiologist.','Building up: 30–40 minute walks, 2 light sets. Good for someone already walking about 5 km a day without symptoms.','Steady: 45–60 minute walks, gentle incline, 2 sets with a few dumbbell moves. Only if Stage 2 has felt easy for several weeks.']}};
+const SECN2={W:'Warm-up',M:'Main workout',F:'Finisher',C:'Cool-down'};
+
 const pick=(v,l)=>Array.isArray(v)?v[l]:v;
 function progDay(key,l){const d=PD[key];return{name:d.n,focus:d.f,items:d.it.map(([s,id,se,re,rs])=>({sec:s,id:pick(id,l),sets:pick(se,l),reps:String(pick(re,l)),rest:pick(rs,l)})).filter(x=>x.id&&EXI[x.id]&&x.sets)}}
-function progPlan(l){const days={};PWEEK[l].forEach((k,i)=>{if(k){const d=progDay(k,l);days[i]={name:d.name,items:d.items.map(({id,sets,reps,rest})=>it(id,sets,reps,rest))}}});return{name:`Power Fitness program (${LV[l]})`,days}}
+function progPlan(l,tr='gym'){const T=TRACK[tr];const days={};T.wk[l].forEach((k,i)=>{if(k){const d=progDay(k,l);days[i]={name:d.name,items:d.items.map(({id,sets,reps,rest})=>it(id,sets,reps,rest))}}});return{name:T.plan(l),days}}
 let PSEL=null;
 function progCard(){
-  const l=S.settings.lvl??0,ti=todayIdx();if(PSEL==null)PSEL=ti;const key=PWEEK[l][PSEL];const active=S.plan&&S.plan.name===`Power Fitness program (${LV[l]})`;
-  const d=key?progDay(key,l):null;
-  return`<section class="card" id="prog"><h2>Daily program</h2><p class="small mute" style="margin:4px 0 10px">Every day planned for you with the gym's machines, dumbbells and cardio. Pick your level, then just open the app and tap Start.</p>
-  <div class="chips">${LV.map((n,i)=>`<button class="chip ${l===i?'on':''}" data-lv="${i}">${n}</button>`).join('')}</div>
-  <p class="small mute" style="margin:8px 0">${['4 days a week. Light weights, learn the movements. Stop 2–3 reps before it gets hard.','5 days a week. Moderate weights, last 1–2 reps should feel hard.','6 days a week. Heavier weights, more sets and harder finishers.'][l]}</p>
-  <div class="chips" style="margin-top:4px">${DAYS.map((n,i)=>{const k=PWEEK[l][i];return`<button class="chip ${PSEL===i?'on':''}" data-pd="${i}" style="${i===ti?'outline:2px solid var(--red);outline-offset:1px':''}">${n} · ${k?esc(PD[k].n.split(' ')[0]):'Rest'}</button>`}).join('')}</div>
+  const tr=S.settings.track||'gym',T=TRACK[tr],l=S.settings[T.key]??0,ti=todayIdx();if(PSEL==null)PSEL=ti;const key=T.wk[l][PSEL];const active=S.plan&&S.plan.name===T.plan(l);
+  const d=key?progDay(key,l):null,H=tr==='heart';
+  return`<section class="card" id="prog"><h2>Daily program</h2><p class="small mute" style="margin:4px 0 10px">Every day planned for you with the gym's machines, dumbbells and cardio. Pick a program and level, then just open the app and tap Start.</p>
+  <div class="chips">${Object.entries(TRACK).map(([k,x])=>`<button class="chip ${tr===k?'on':''}" data-tr="${k}">${x.t}</button>`).join('')}</div>
+  ${H?`<div class="card" style="margin:10px 0;border-color:var(--red)"><b>For heart patients (stents, angioplasty, after a heart attack, heart disease)</b>
+   <ul class="small" style="margin:6px 0;padding-left:18px"><li>Start only after your cardiologist says exercise is OK, and ask them for your heart-rate limit. Cardiac rehab is the safest way to begin.</li>
+   <li>Effort: you can still talk in full sentences. "Light to somewhat hard", never hard. In the first weeks, keep your heart rate within about 20 beats of your resting rate unless your doctor gave you a target.</li>
+   <li>Lift light. Breathe out as you push and never hold your breath. No jumping, sprinting, heavy weights or long planks.</li>
+   <li>Don't train within 1 hour after a meal, or in very hot or cold weather. Take your medicines as prescribed.</li></ul>
+   <p class="small" style="margin:6px 0 0;color:var(--red)"><b>Stop right away</b> and rest if you get chest, arm, jaw or back pain or pressure, unusual breathlessness, dizziness, a racing or irregular heartbeat, nausea or a cold sweat. If it does not settle quickly with rest, call <b>1122</b>.</p></div>`:''}
+  <div class="chips" style="margin-top:8px">${T.lv.map((n,i)=>`<button class="chip ${l===i?'on':''}" data-lv="${i}">${n}</button>`).join('')}</div>
+  <p class="small mute" style="margin:8px 0">${T.d[l]}</p>
+  <div class="chips" style="margin-top:4px">${DAYS.map((n,i)=>{const k=T.wk[l][i];return`<button class="chip ${PSEL===i?'on':''}" data-pd="${i}" style="${i===ti?'outline:2px solid var(--red);outline-offset:1px':''}">${n} · ${k?esc(PD[k].n.replace('Heart-safe ','').split(' ')[0]):'Rest'}</button>`}).join('')}</div>
   ${d?`<h3 style="margin-top:14px">${DAYL[PSEL]}: ${esc(d.name)}</h3><p class="small mute" style="margin:2px 0 8px">${esc(d.focus)} · ${d.items.length} exercises · about ${Math.round(d.items.reduce((a,x)=>a+(/min/.test(x.reps)?num(x.reps):x.sets*(1+(x.rest||0)/60)),0)/5)*5} min</p>
-   ${['W','M','F'].map(s=>{const xs=d.items.filter(x=>x.sec===s);return xs.length?`<p class="small" style="margin:12px 0 4px"><b>${SECN[s]}</b></p><div class="list">${xs.map(x=>{const e=EXI[x.id];return`<button class="item" data-ex="${e.i}"><span class="mini">${miniMap(e)}</span><span><span class="t">${esc(e.n)}</span><br><span class="small mute">${x.sets>1?`${x.sets} × `:''}${esc(x.reps)}${/[a-z]/i.test(x.reps)?'':(e.h?' sec':' reps')}${x.rest?` · rest ${x.rest}s`:''}${GYMOF[e.i]?` · ${esc(GYMOF[e.i][0])}`:''}</span></span><span></span></button>`}).join('')}</div>`:''}).join('')}
-   <p></p><button class="btn pri wide" id="pStart">▶ Start ${esc(d.name)}</button>`:`<div class="empty" style="padding:14px 0"><p><b>${DAYL[PSEL]}: rest day.</b> Rest helps your muscles grow. A short walk is fine.</p></div>`}
-  <p></p>${active?`<p class="small" style="margin:0">✓ This is your weekly plan, so Home shows today's workout.</p>`:`<button class="btn wide" id="pUse">Make ${LV[l]} my weekly plan</button>`}</section>`;
+   ${['W','M','F','C'].map(s=>{const xs=d.items.filter(x=>x.sec===s);return xs.length?`<p class="small" style="margin:12px 0 4px"><b>${SECN2[s]}</b></p><div class="list">${xs.map(x=>{const e=EXI[x.id];return`<button class="item" data-ex="${e.i}"><span class="mini">${miniMap(e)}</span><span><span class="t">${esc(e.n)}</span><br><span class="small mute">${x.sets>1?`${x.sets} × `:''}${esc(x.reps)}${/[a-z]/i.test(x.reps)?'':(e.h?' sec':' reps')}${x.rest?` · rest ${x.rest}s`:''}${GYMOF[e.i]?` · ${esc(GYMOF[e.i][0])}`:''}</span></span><span></span></button>`}).join('')}</div>`:''}).join('')}
+   <p></p><button class="btn pri wide" id="pStart">▶ Start ${esc(d.name)}</button>`:`<div class="empty" style="padding:14px 0"><p><b>${DAYL[PSEL]}: rest day.</b> Rest helps your ${H?'heart and ':''}muscles recover. A short easy walk is fine.</p></div>`}
+  <p></p>${active?`<p class="small" style="margin:0">✓ This is your weekly plan, so Home shows today's workout.</p>`:`<button class="btn wide" id="pUse">Make ${esc(T.lv[l])} my weekly plan</button>`}</section>`;
 }
+function heartCheck(go){dialog(`<h3>❤️ Before you start</h3><ul class="small" style="padding-left:18px"><li>No chest pain, unusual breathlessness or dizziness today</li><li>Medicines taken as your doctor prescribed</li><li>At least 1 hour since your last meal</li><li>Water nearby, and you know how to call <b>1122</b></li></ul><p class="small">During the workout: talk test, breathe out as you push, never hold your breath. Stop at once if you feel chest, arm or jaw pain, dizziness, an irregular heartbeat or a cold sweat.</p><div class="row"><button class="btn" data-close style="flex:1">Not today</button><button class="btn pri" id="hgo" style="flex:1">I'm OK, start</button></div>`,()=>{$('#hgo').onclick=()=>{closeDlg();go()}})}
 function bindProg(){
-  const box=$('#prog');if(!box)return;const l=S.settings.lvl??0;
-  box.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{S.settings.lvl=+b.dataset.lv;save();vGym()});
+  const box=$('#prog');if(!box)return;const tr=S.settings.track||'gym',T=TRACK[tr],l=S.settings[T.key]??0;
+  box.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{S.settings.track=b.dataset.tr;save();vGym();setTimeout(()=>$('#prog')?.scrollIntoView({block:'start'}),0)});
+  box.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{S.settings[T.key]=+b.dataset.lv;save();vGym();setTimeout(()=>$('#prog')?.scrollIntoView({block:'start'}),0)});
   box.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{PSEL=+b.dataset.pd;vGym();setTimeout(()=>$('#prog')?.scrollIntoView({block:'start'}),0)});
-  $('#pStart')?.addEventListener('click',()=>{const d=progDay(PWEEK[l][PSEL],l);if(S.active){toast('Finish or discard your current workout first');location.hash='workout';return}
-    S.active={id:Date.now(),start:Date.now(),name:d.name,entries:d.items.map(x=>newEntry(x.id,x.sets,x.reps,x.rest))};save({now:true});unlockAudio();location.hash='workout'});
-  $('#pUse')?.addEventListener('click',()=>{const go=()=>{S.plan=progPlan(l);save();toast(`${LV[l]} program is now your weekly plan`);vGym()};Object.values(S.plan.days||{}).some(d=>d?.items?.length)?confirmBox(`Replace your current weekly plan with the ${LV[l]} program?`,go,'Replace'):go()});
+  $('#pStart')?.addEventListener('click',()=>{const k=T.wk[l][PSEL],d=progDay(k,l);if(S.active){toast('Finish or discard your current workout first');location.hash='workout';return}
+    const go=()=>{HEART=tr==='heart';S.active={id:Date.now(),start:Date.now(),name:d.name,heart:HEART,entries:d.items.map(x=>newEntry(x.id,x.sets,x.reps,x.rest))};HEART=false;save({now:true});unlockAudio();location.hash='workout'};
+    tr==='heart'?heartCheck(go):go()});
+  $('#pUse')?.addEventListener('click',()=>{const go=()=>{S.plan=progPlan(l,tr);save();toast(`${T.lv[l]} is now your weekly plan`);vGym()};Object.values(S.plan.days||{}).some(d=>d?.items?.length)?confirmBox(`Replace your current weekly plan with ${T.plan(l)}?`,go,'Replace'):go()});
 }
 const GOPEN=new Set();
 function vGym(){
@@ -665,12 +702,15 @@ function incFor(ex){
   else if(/cable|machine|sled|lever/.test(q))kg=lower?5:2.5;
   return lb?(kg>=5?10:5):kg;
 }
+let HEART=false;
 function suggest(id,target){
   const ex=EXI[id];if(!ex)return null;const last=lastSetsFor(id);
   if(/sec|min/i.test(String(target||''))&&!ex.h)return{k:'stay',w:'',r:String(target).match(/\d+/)?.[0]||'',msg:`Timed: ${target}. Go at a steady pace you can keep for the whole time.`};
   const nums=String(target||'').match(/\d+/g);let lo=nums?+nums[0]:8,hi=nums?+(nums[1]||nums[0]):12;
+  if((!last||!last.length)&&HEART)return{k:'first',w:'',r:nums?String(lo):'',msg:ex.h?'First time: hold gently and keep breathing.':'First time: use the lightest weight. It should feel easy, and you should be able to talk.'};
   if(!last||!last.length)return{k:'first',w:'',r:nums?String(lo):'',msg:ex.h?`First time: hold as long as you can with good form, then stop.`:`First time: pick a weight you can lift ${lo}${hi>lo?'–'+hi:''} times with about 2 reps to spare.`};
   const ram=S.settings.ram?.on;const u=S.settings.unit;
+  if(HEART&&!ex.h&&/sec|min/i.test(String(target||''))===false){const lw=Math.max(...last.map(x=>num(x.w)));return{k:'stay',w:lw||'',r:String(Math.min(...last.map(x=>num(x.r)))||''),msg:`Heart-safe: keep ${lw?lw+' '+u:'the same'}, light and easy. Go up a little only when 15 reps feel easy and your doctor agrees.`}}
   const topW=Math.max(...last.map(x=>num(x.w)));const work=last.filter(x=>num(x.w)===topW);const reps=work.map(x=>num(x.r));
   const allHit=reps.every(r=>r>=hi),avg=reps.reduce((a,b)=>a+b,0)/reps.length;
   if(ex.h){const best=Math.max(...reps);return allHit&&!ram?{k:'up',w:topW||'',r:String(best+5),msg:`↑ Hold 5 s longer: aim for ${best+5} s.`}:{k:'stay',w:topW||'',r:String(best),msg:`Match last time: ${best} s.`}}
@@ -686,11 +726,13 @@ function newEntry(id,sets,reps,rest){
   const sg=suggest(id,reps);
   return{id,rest:rs,target:reps||'',sug:sg?{k:sg.k,msg:sg.msg}:null,sets:Array.from({length:n},(_,k)=>{const p=prev?.[Math.min(k,prev.length-1)];return{w:sg&&sg.k!=='first'?String(sg.w):(p?p.w:''),r:sg&&sg.r?sg.r:(p?p.r:''),done:false}})};
 }
-function startWorkout(d){
+function startWorkout(d,ok){
   if(S.active){location.hash='workout';return}
+  if(!ok&&d!=null&&/^Heart-safe/.test(S.plan?.name||'')){heartCheck(()=>startWorkout(d,true));return}
+  HEART=/^Heart-safe/.test(S.plan?.name||'')&&d!=null;
   const day=d!=null?S.plan.days[d]:null;
   S.active={id:Date.now(),start:Date.now(),name:day?.name||'Workout',entries:(day?.items||[]).filter(x=>EXI[x.id]).map(x=>newEntry(x.id,x.sets,x.reps,x.rest))};
-  save({now:true});unlockAudio();if(location.hash==='#workout')route();else location.hash='workout';
+  HEART=false;if(S.active&&/^Heart-safe/.test(S.plan?.name||'')&&d!=null)S.active.heart=true;save({now:true});unlockAudio();if(location.hash==='#workout')route();else location.hash='workout';
 }
 let clockH;
 function vWork(){
@@ -699,7 +741,7 @@ function vWork(){
     ${S.workouts.length?`<h2>Recent</h2><p></p><div class="list">${S.workouts.slice(-5).reverse().map(w=>histItem(w)).join('')}</div>`:''}`;
     $('#ws')?.addEventListener('click',()=>startWorkout(todayIdx()));$('#we').onclick=()=>startWorkout(null);bindHist();return}
   const u=S.settings.unit;
-  $('#app').innerHTML=`<div class="row"><div style="flex:1"><h1>${esc(A.name)}</h1><span class="mute" id="clk"></span></div><button class="btn pri" id="fin">Finish</button></div>${ramCfg().on&&ramCfg().light?'<p class="sug first">Ramadan: lighter session (1 fewer set, +30 s rest). Stop if you feel dizzy and drink as soon as you can.</p>':''}<p></p>
+  $('#app').innerHTML=`<div class="row"><div style="flex:1"><h1>${esc(A.name)}</h1><span class="mute" id="clk"></span></div><button class="btn pri" id="fin">Finish</button></div>${A.heart?'<p class="sug down">❤️ Heart-safe: talk test, breathe out as you push. Stop at once if chest, arm or jaw pain, dizziness or an irregular heartbeat. Emergency: 1122.</p>':''}${ramCfg().on&&ramCfg().light?'<p class="sug first">Ramadan: lighter session (1 fewer set, +30 s rest). Stop if you feel dizzy and drink as soon as you can.</p>':''}<p></p>
   ${A.entries.map((e,ei)=>{const ex=EXI[e.id];if(!ex)return'';const pb=bestFor(e.id);return`<div class="card"><div class="row" style="flex-wrap:nowrap"><span class="mini" style="width:44px">${miniMap(ex)}</span><a href="#ex-${ex.i}" style="flex:1;color:inherit;font-weight:700;text-transform:capitalize">${esc(ex.n)}</a><button class="ico" data-xm="${ei}" aria-label="Exercise menu">⋯</button></div>
    ${e.sug?`<p class="sug ${e.sug.k}">${esc(e.sug.msg)}</p>`:''}
    <p class="small mute" style="margin:4px 0 0">${e.target?`Target ${esc(e.target)}${/[a-z]/i.test(e.target)?'':(ex.h?' sec':' reps')} · `:''}Rest ${e.rest}s${pb.e?` · Best ${pb.w}×${pb.r}`:''}</p>
