@@ -14,6 +14,7 @@ Built for me and my gym friends at Power Fitness Gym. Every machine at the gym h
 - **Body maps.** A front and back muscle map shows the main muscle in red and the helping muscles in yellow. Tap a muscle to find exercises for it.
 - **Video demos.** 28 core exercises have a hand-picked YouTube form video. Every other exercise has a one-tap YouTube search.
 - **My Gym: Power Fitness.** 29 machines grouped by area (cardio, chest, legs, shoulders and arms, back, cables), each with the exercises you can do on it. A filter shows only the exercises your gym's machines support.
+- **Daily program.** Every day already planned for Beginner (4 days), Intermediate (5) and Advanced (6): upper body, lower body, core and cardio, full body, and more. Each day has a warm-up, machine and dumbbell work, and a finisher with jumping jacks, jump rope, mountain climbers, burpees or jump squats. Open the app and tap Start.
 - **Weekly plans.** Six ready-made plans: Power Fitness machines, Push/Pull/Legs, Upper/Lower, Full Body, 5×5 and Beginner. You can also build your own.
 - **Workout logger.** Tracks weight and reps for each set. A rest timer starts with a beep when you finish a set, and the app flags a new personal record.
 - **Progressive overload.** Each exercise tells you whether to go up in weight, stay where you are, or drop a little, based on your last session.
