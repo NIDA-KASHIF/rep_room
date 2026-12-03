@@ -7,8 +7,28 @@
 const SHEET = 'Leaderboard';
 const COLS = ['id', 'group', 'name', 'week', 'workouts', 'sets', 'volume', 'unit', 'streak', 'total', 'updated'];
 
+/** Works both inside a Sheet and as a standalone script (it then creates its own Sheet). */
+function book_() {
+  let ss = null;
+  try { ss = SpreadsheetApp.getActiveSpreadsheet(); } catch (e) {}
+  if (ss) return ss;
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('SHEET_ID');
+  if (id) return SpreadsheetApp.openById(id);
+  ss = SpreadsheetApp.create('Rep Room Leaderboard');
+  props.setProperty('SHEET_ID', ss.getId());
+  return ss;
+}
+
+/** Run this once (Run button) before deploying: it asks for permission and makes the sheet. */
+function setup() {
+  const ss = book_();
+  sheet_();
+  Logger.log('Leaderboard sheet ready: ' + ss.getUrl());
+}
+
 function sheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = book_();
   let sh = ss.getSheetByName(SHEET);
   if (!sh) {
     sh = ss.insertSheet(SHEET);
