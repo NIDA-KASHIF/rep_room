@@ -4,7 +4,7 @@ A gym and workout web app that works offline and installs on your phone like a n
 
 Built for me and my gym friends at Power Fitness Gym. Every machine at the gym has its own exercises in the app.
 
-**Live app:** https://nida-kashif.github.io/rep-room/
+**Live app:** https://nida-kashif.github.io/rep_room/
 
 ---
 
@@ -60,6 +60,7 @@ After you change any file, also open `sw.js` and raise `VERSION` (for example fr
 | `manifest.webmanifest` | App name, colours and icons for installing |
 | `sw.js` | Service worker for offline use |
 | `icons/` | App icons (192, 512, maskable, Apple touch) |
+| `LICENSE` | GNU AGPL v3.0 licence text |
 | `NOTICE.txt` | Credits and licence details |
 
 ---
@@ -71,11 +72,10 @@ After you change any file, also open `sw.js` and raise `VERSION` (for example fr
 - No images or animations from the Gym visual library are included.
 - The YouTube videos belong to their creators and open on YouTube.
 
-Because the exercise data is AGPL-3.0, this repository stays public with its full source. If you share or host this app, keep `NOTICE.txt` with it.
+This project is licensed under the **GNU Affero General Public License v3.0**: see [`LICENSE`](LICENSE). The exercise data comes from an AGPL-3.0 project, so the whole app uses the same licence, and this repository stays public with its full source. If you share or host this app, keep `LICENSE` and `NOTICE.txt` with it.
 
 Personal, non-commercial use. This app gives general fitness information, not medical advice. If you have a health condition, are pregnant, or are training while fasting with a medical concern, check with your doctor first.
 
 ---
 
 © Nida Kashif · Digital Qalam
-# rep_room
