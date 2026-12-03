@@ -905,7 +905,7 @@ function vStats(){
 
 /* ---------- friends ---------- */
 /* ---------- friends leaderboard (Google Sheet via Apps Script) ---------- */
-const BOARD_URL_DEFAULT='';
+const BOARD_URL_DEFAULT='https://script.google.com/macros/s/AKfycbwxSj1fT3gs8QK0mQOEbwtC8uwzITAB6aTl96UQU16KnhSxcDSSpVjXEupSBAOXxAgnGQ/exec';
 const boardURL=()=>(S.settings.boardUrl||BOARD_URL_DEFAULT||'').trim();
 function myId(){if(!S.settings.devId){S.settings.devId='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{localStorage.setItem('reproom',JSON.stringify(S))}catch(e){}}return S.settings.devId}
 function weekTotals(){const k=wkey(Date.now()),ws=S.workouts.filter(w=>wkey(w.end)===k);const st=ws.reduce((a,w)=>{const s=wStats(w);a.s+=s.sets;a.v+=s.vol;return a},{s:0,v:0});return{week:k,workouts:ws.length,sets:st.s,volume:Math.round(st.v),unit:S.settings.unit,streak:streak(),total:S.workouts.length}}
