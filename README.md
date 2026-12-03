@@ -17,6 +17,7 @@ Built for me and my gym friends at Power Fitness Gym. Every machine at the gym h
 - **Daily program.** Every day already planned for Beginner (4 days), Intermediate (5) and Advanced (6): upper body, lower body, core and cardio, full body, and more. Each day has a warm-up, machine and dumbbell work, and a finisher with jumping jacks, jump rope, mountain climbers, burpees or jump squats. Open the app and tap Start.
 - **❤️ Heart-safe program.** For heart patients (stents, angioplasty, after a heart attack): Stage 1 to Stage 3, built around walking, light machine work, long warm-ups and cool-downs, with a safety check before every session and the warning signs to stop. Only to be started with a cardiologist's OK.
 - **Seniors 60+ program.** Gentle, Active and Fit levels with light machine work, walking, cycling and daily balance practice (single-leg stands, heel-to-toe walks), following WHO and NHS advice for older adults.
+- **12-week plan for Heart-safe and Seniors 60+.** Week by week: how long to walk, which level, and one tip. The week moves forward every Monday, and the app asks before moving up a level.
 - **Weekly plans.** Six ready-made plans: Power Fitness machines, Push/Pull/Legs, Upper/Lower, Full Body, 5×5 and Beginner. You can also build your own.
 - **Workout logger.** Tracks weight and reps for each set. A rest timer starts with a beep when you finish a set, and the app flags a new personal record.
 - **Progressive overload.** Each exercise tells you whether to go up in weight, stay where you are, or drop a little, based on your last session.

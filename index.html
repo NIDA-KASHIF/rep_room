@@ -490,11 +490,35 @@ TRACK.senior={t:'Seniors 60+',lv:['Gentle','Active','Fit'],wk:SWEEK,key:'slvl',p
 
 const pick=(v,l)=>Array.isArray(v)?v[l]:v;
 function progDay(key,l){const d=PD[key];return{name:d.n,focus:d.f,items:d.it.map(([s,id,se,re,rs])=>({sec:s,id:pick(id,l),sets:pick(se,l),reps:String(pick(re,l)),rest:pick(rs,l)})).filter(x=>x.id&&EXI[x.id]&&x.sets)}}
-function progPlan(l,tr='gym'){const T=TRACK[tr];const days={};T.wk[l].forEach((k,i)=>{if(k){const d=progDay(k,l);days[i]={name:d.name,items:d.items.map(({id,sets,reps,rest})=>it(id,sets,reps,rest))}}});return{name:T.plan(l),days}}
+function progPlan(l,tr='gym',mins){const T=TRACK[tr];const days={};T.wk[l].forEach((k,i)=>{if(k){const d=progDay(k,l);days[i]={name:d.name,items:d.items.map(({sec,id,sets,reps,rest})=>it(id,sets,mins&&sec==='M'&&id==='2259'?`${mins} min`:reps,rest))}}});return{name:T.plan(l),days}}
+/* ---------- 12-week journey (heart-safe, seniors) ---------- */
+const JOURNEY={heart:[[0,15,'Easy start: everything should feel light. Learn each machine with its lightest weight.'],[0,20,'Same routine, walk a little longer.'],[0,20,'Keep the talk test: you can speak in full sentences the whole time.'],[0,25,'Check-in: no chest pain, breathlessness or dizziness for 2 weeks? Ask your doctor about Stage 2.'],[1,30,'Stage 2: two light sets. Rest a full 90 seconds between sets.'],[1,30,'Add walking minutes only if walking feels easy.'],[1,35,'Keep the weights the same: build time, not load.'],[1,40,'Check-in with your doctor before Stage 3.'],[2,40,'Stage 3: a gentle incline on one walk a week.'],[2,45,'Keep effort at "light to somewhat hard", never hard.'],[2,50,'Strength stays light: 12–15 easy reps.'],[2,50,'Keep this as your routine, and review it with your cardiologist every few months.']],
+ senior:[[0,15,'Easy start: learn each move and hold the chair for balance.'],[0,20,'Balance: try to hold a little longer each time.'],[0,20,'Get up from the machines slowly.'],[0,25,'Check-in: feeling steady? You can move to Active next week.'],[1,25,'Active: 2 light sets and the stairs.'],[1,30,'Walk a little faster, as long as you can still talk.'],[1,30,'Balance: try heel-to-toe without holding on, right next to the wall.'],[1,35,'Check-in: everything feels easy? You can move to Fit next week.'],[2,35,'Fit: add light dumbbells.'],[2,40,'Keep moving on most days of the week.'],[2,40,'Try one longer walk at the weekend.'],[2,45,'Keep this as your routine for life.']]};
+function monday(t){const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+function jWeek(){const s=S.settings.jstart;if(!s)return null;const w=Math.floor((monday(Date.now())-new Date(s+'T00:00:00'))/6048e5)+1;return Math.max(1,Math.min(12,w))}
+function jStartFor(stage){const d=monday(Date.now());d.setDate(d.getDate()-stage*4*7);S.settings.jstart=dkey(d);S.settings.jwk=null;S.settings.jasked=null}
+function curStage(tr){const T=TRACK[tr];return T.lv.findIndex((x,i)=>S.plan?.name===T.plan(i))}
+function applyJourney(){
+  const m=modeOf();if(!m)return;const tr=m.k,T=TRACK[tr];let l=curStage(tr);if(l<0)return;
+  if(!S.settings.jstart||S.settings.jtrack!==tr){S.settings.jtrack=tr;jStartFor(l)}
+  const wk=jWeek(),row=JOURNEY[tr][wk-1];
+  if(row[0]>l&&S.settings.jasked!==wk){S.settings.jasked=wk;save();
+    dialog(`<h3>Week ${wk}: ready for ${esc(T.lv[row[0]])}?</h3><p class="small">${tr==='heart'?'Move up only if the last weeks felt easy, you had no chest pain, breathlessness or dizziness, and your doctor agrees.':'Move up if the last weeks felt easy and steady.'}</p><div class="row"><button class="btn" id="jStay" style="flex:1">Stay one more week</button><button class="btn pri" id="jUp" style="flex:1">Yes, move up</button></div>`,()=>{
+      $('#jUp').onclick=()=>{closeDlg();S.plan=progPlan(row[0],tr,row[1]);S.settings[T.key]=row[0];S.settings.jwk=wk;save();toast(`Moved to ${T.lv[row[0]]}`);route()};
+      $('#jStay').onclick=()=>{closeDlg();const d=new Date(S.settings.jstart+'T00:00:00');d.setDate(d.getDate()+7);S.settings.jstart=dkey(d);S.settings.jasked=null;S.settings.jwk=null;save();applyJourney();route()}});}
+  if(S.settings.jwk!==wk){const mins=JOURNEY[tr][wk-1][0]===l?JOURNEY[tr][wk-1][1]:JOURNEY[tr][l*4+3][1];S.plan=progPlan(l,tr,mins);S.settings.jwk=wk;save()}
+}
+function journeyHTML(tr,open){
+  const T=TRACK[tr],m=modeOf(),on=m&&m.k===tr,wk=on?jWeek():null;
+  return`<details ${open?'open':''} style="margin-top:10px"><summary class="small"><b>12-week plan${on&&wk?` · you are in week ${wk}`:''}</b></summary>
+  <p class="small mute" style="margin:6px 0">Each week adds a little. ${on?'The app moves your week forward every Monday and asks before you move up a level.':'Pick a level above to start. Stage or level 2 starts at week 5, level 3 at week 9.'}</p>
+  <table style="font-size:13px"><thead><tr><th>Week</th><th>Level</th><th class="n">Walk</th><th>Focus</th></tr></thead><tbody>${JOURNEY[tr].map((r,i)=>`<tr style="${wk===i+1?'background:var(--soft,rgba(0,0,0,.06));font-weight:700':''}"><td>${i+1}${wk===i+1?' ◀':''}</td><td style="white-space:nowrap">${esc(T.lv[r[0]])}</td><td class="n">${r[1]} min</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></details>`;
+}
+
 let PSEL=null;
 function progCard(){
   const tr=S.settings.track||'gym',T=TRACK[tr],l=S.settings[T.key]??0,ti=todayIdx();if(PSEL==null)PSEL=ti;const key=T.wk[l][PSEL];const active=S.plan&&S.plan.name===T.plan(l);
-  const d=key?progDay(key,l):null,H=tr==='heart';
+  let d=key?progDay(key,l):null;const H=tr==='heart';if(d&&active&&JOURNEY[tr]&&jWeek()){const r=JOURNEY[tr][jWeek()-1];const mins=r[0]===l?r[1]:JOURNEY[tr][l*4+3][1];d.items=d.items.map(x=>x.sec==='M'&&x.id==='2259'?{...x,reps:`${mins} min`}:x)}
   return`<section class="card" id="prog"><h2>Daily program</h2><p class="small mute" style="margin:4px 0 10px">Every day planned for you with the gym's machines, dumbbells and cardio. Pick a program and level, then just open the app and tap Start.</p>
   <div class="chips" style="flex-wrap:wrap">${Object.entries(TRACK).map(([k,x])=>`<button class="chip ${tr===k?'on':''}" data-tr="${k}">${x.t}</button>`).join('')}</div>
   ${tr==='senior'?`<div class="card" style="margin:10px 0;border-color:var(--blue)"><b>For ages 60 and over</b>
@@ -510,7 +534,7 @@ function progCard(){
    <li>Don't train within 1 hour after a meal, or in very hot or cold weather. Take your medicines as prescribed.</li></ul>
    <p class="small" style="margin:6px 0 0;color:var(--red)"><b>Stop right away</b> and rest if you get chest, arm, jaw or back pain or pressure, unusual breathlessness, dizziness, a racing or irregular heartbeat, nausea or a cold sweat. If it does not settle quickly with rest, call <b>1122</b>.</p></div>`:''}
   <div class="chips" style="margin-top:8px">${T.lv.map((n,i)=>`<button class="chip ${l===i?'on':''}" data-lv="${i}">${n}</button>`).join('')}</div>
-  <p class="small mute" style="margin:8px 0">${T.d[l]}</p>
+  <p class="small mute" style="margin:8px 0">${T.d[l]}</p>${JOURNEY[tr]?journeyHTML(tr,false):''}
   <div class="chips" style="margin-top:4px">${DAYS.map((n,i)=>{const k=T.wk[l][i];return`<button class="chip ${PSEL===i?'on':''}" data-pd="${i}" style="${i===ti?'outline:2px solid var(--red);outline-offset:1px':''}">${n} · ${k?esc(PD[k].n.replace('Heart-safe ','').split(' ')[0].replace(/&$/,'')):'Rest'}</button>`}).join('')}</div>
   ${d?`<h3 style="margin-top:14px">${DAYL[PSEL]}: ${esc(d.name)}</h3><p class="small mute" style="margin:2px 0 8px">${esc(d.focus)} · ${d.items.length} exercises · about ${Math.round(d.items.reduce((a,x)=>a+(/min/.test(x.reps)?num(x.reps):x.sets*(1+(x.rest||0)/60)),0)/5)*5} min</p>
    ${['W','M','F','C'].map(s=>{const xs=d.items.filter(x=>x.sec===s);return xs.length?`<p class="small" style="margin:12px 0 4px"><b>${SECN2[s]}</b></p><div class="list">${xs.map(x=>{const e=EXI[x.id];return`<button class="item" data-ex="${e.i}"><span class="mini">${miniMap(e)}</span><span><span class="t">${esc(e.n)}</span><br><span class="small mute">${x.sets>1?`${x.sets} × `:''}${esc(x.reps)}${/[a-z]/i.test(x.reps)?'':(e.h?' sec':' reps')}${x.rest?` · rest ${x.rest}s`:''}${GYMOF[e.i]?` · ${esc(GYMOF[e.i][0])}`:''}</span></span><span></span></button>`}).join('')}</div>`:''}).join('')}
@@ -526,7 +550,7 @@ function bindProg(){
   $('#pStart')?.addEventListener('click',()=>{const k=T.wk[l][PSEL],d=progDay(k,l);if(S.active){toast('Finish or discard your current workout first');location.hash='workout';return}
     const go=()=>{HEART=tr==='heart';S.active={id:Date.now(),start:Date.now(),name:d.name,heart:HEART,entries:d.items.map(x=>newEntry(x.id,x.sets,x.reps,x.rest))};HEART=false;save({now:true});unlockAudio();location.hash='workout'};
     tr==='heart'?heartCheck(go):go()});
-  $('#pUse')?.addEventListener('click',()=>{const go=()=>{S.plan=progPlan(l,tr);save();toast(`${T.lv[l]} is now your weekly plan`);vGym()};Object.values(S.plan.days||{}).some(d=>d?.items?.length)?confirmBox(`Replace your current weekly plan with ${T.plan(l)}?`,go,'Replace'):go()});
+  $('#pUse')?.addEventListener('click',()=>{const go=()=>{S.plan=progPlan(l,tr,JOURNEY[tr]?JOURNEY[tr][l*4][1]:undefined);if(JOURNEY[tr]){S.settings.jtrack=tr;jStartFor(l)}save();applyJourney();toast(`${T.lv[l]} is now your weekly plan`);vGym()};Object.values(S.plan.days||{}).some(d=>d?.items?.length)?confirmBox(`Replace your current weekly plan with ${T.plan(l)}?`,go,'Replace'):go()});
 }
 const GOPEN=new Set();
 function vGym(){
@@ -549,9 +573,9 @@ function modeOf(){const n=S.plan?.name||'';if(/^Heart-safe program/.test(n))retu
 function updateMode(){
   const bar=document.getElementById('modeBar');if(!bar)return;const m=modeOf();
   if(!m){bar.style.display='none';bar.innerHTML='';return}
-  bar.style.display='';bar.innerHTML=`<div class="modebar ${m.k}"><span style="flex:1">${m.t} · ${esc(m.lv)}</span><a class="btn" href="#gym" id="mbInfo">Safety notes</a><button class="btn" id="mbExit">Exit plan</button></div>`;
+  bar.style.display='';bar.innerHTML=`<div class="modebar ${m.k}"><span style="flex:1">${m.t} · ${esc(m.lv)}${jWeek()?` · Week ${jWeek()} of 12`:''}</span><a class="btn" href="#gym" id="mbInfo">Safety notes</a><button class="btn" id="mbExit">Exit plan</button></div>`;
   bar.querySelector('#mbInfo').onclick=()=>{S.settings.track=m.k;try{localStorage.setItem('reproom',JSON.stringify(S))}catch(e){}setTimeout(()=>document.getElementById('prog')?.scrollIntoView({block:'start'}),80)};
-  bar.querySelector('#mbExit').onclick=()=>confirmBox(`Leave the ${m.t.replace('❤️ ','')}? Your workout history stays. You can pick it again any time from the Plan tab.`,()=>{S.plan={name:'',days:{}};S.settings.track='gym';save();toast('You left the special plan');route()},'Exit plan');
+  bar.querySelector('#mbExit').onclick=()=>confirmBox(`Leave the ${m.t.replace('❤️ ','')}? Your workout history stays. You can pick it again any time from the Plan tab.`,()=>{S.plan={name:'',days:{}};S.settings.track='gym';S.settings.jstart=null;S.settings.jtrack=null;save();toast('You left the special plan');route()},'Exit plan');
 }
 function vHome(){
   const ti=todayIdx(),day=S.plan.days[ti];
@@ -707,10 +731,10 @@ function pickDay(id){dialog(`<h3>Add to which day?</h3><p></p><div class="grid2"
 function vPlan(){
   const ti=todayIdx(),has=Object.values(S.plan.days).some(d=>d?.items?.length);
   $('#app').innerHTML=`<h1>Weekly plan</h1><p class="mute">${has?'Tap a day to edit it. Empty days are rest days.':'Start from a ready-made plan, or add exercises to any day.'}</p>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-bottom:14px">${[['heart','❤️ Heart-safe','For heart patients: stents, angioplasty, after a heart attack. Walking, light machines, safety check before every session.','var(--red)'],['senior','Seniors 60+','For ages 60 and over: light strength, walking, cycling and daily balance practice.','var(--blue)']].map(([k,t,d,c])=>{const T=TRACK[k],cur=S.plan?.name&&T.lv.some((x,i)=>S.plan.name===T.plan(i));return`<section class="card" style="margin:0;border:2px solid ${c}"><h3>${t}</h3><p class="small mute" style="margin:6px 0 10px">${d}</p>${cur?`<p class="small" style="margin:0 0 8px"><b>✓ Your current plan:</b> ${esc(S.plan.name)}</p>`:''}<p class="small" style="margin:0 0 6px">Choose your level:</p><div class="row">${T.lv.map((n,i)=>`<button class="btn sm${S.plan?.name===T.plan(i)?' pri':''}" data-sp="${k}" data-sl="${i}">${n}</button>`).join('')}</div><p></p><button class="btn sm ghost" data-see="${k}" style="padding-left:0">See each day and safety notes ›</button></section>`}).join('')}</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-bottom:14px">${[['heart','❤️ Heart-safe','For heart patients: stents, angioplasty, after a heart attack. Walking, light machines, safety check before every session.','var(--red)'],['senior','Seniors 60+','For ages 60 and over: light strength, walking, cycling and daily balance practice.','var(--blue)']].map(([k,t,d,c])=>{const T=TRACK[k],cur=S.plan?.name&&T.lv.some((x,i)=>S.plan.name===T.plan(i));return`<section class="card" style="margin:0;border:2px solid ${c}"><h3>${t}</h3><p class="small mute" style="margin:6px 0 10px">${d}</p>${cur?`<p class="small" style="margin:0 0 8px"><b>✓ Your current plan:</b> ${esc(S.plan.name)}</p>`:''}<p class="small" style="margin:0 0 6px">Choose your level:</p><div class="row">${T.lv.map((n,i)=>`<button class="btn sm${S.plan?.name===T.plan(i)?' pri':''}" data-sp="${k}" data-sl="${i}">${n}</button>`).join('')}</div>${journeyHTML(k,cur)}<p></p><button class="btn sm ghost" data-see="${k}" style="padding-left:0">See each day and safety notes ›</button></section>`}).join('')}</div>
   <details class="card" ${has?'':'open'}><summary><b>Ready-made plans</b></summary><div class="list" style="margin-top:10px">${TEMPLATES.map((t,i)=>`<button class="item" style="grid-template-columns:minmax(0,1fr) auto" data-tp="${i}"><span><span class="t">${t.name}</span><br><span class="small mute">${t.sub} · ${Object.keys(t.days).map(d=>DAYS[d]).join(', ')}</span></span><span class="btn sm">Use</span></button>`).join('')}</div></details>
   <div class="list">${DAYS.map((d,i)=>{const day=S.plan.days[i];const n=day?.items?.length||0;return`<div class="card" style="margin:0"><div class="day ${i===ti?'today':''}"><span class="d">${d}</span><span><b>${n?esc(day.name):'Rest day'}</b><br><span class="small mute">${n?day.items.map(x=>esc(cap(EXI[x.id]?.n||'?'))).slice(0,3).join(', ')+(n>3?` +${n-3} more`:''):'Recover, walk, stretch'}</span></span><button class="btn sm" data-ed="${i}">Edit</button></div></div>`}).join('')}</div>`;
-  $('#app').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const k=b.dataset.sp,l=+b.dataset.sl,T=TRACK[k];const go=()=>{S.plan=progPlan(l,k);S.settings.track=k;S.settings[T.key]=l;save();toast(`${T.plan(l)} is now your weekly plan`);vPlan()};
+  $('#app').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const k=b.dataset.sp,l=+b.dataset.sl,T=TRACK[k];const go=()=>{S.plan=progPlan(l,k,JOURNEY[k][l*4][1]);S.settings.track=k;S.settings[T.key]=l;S.settings.jtrack=k;jStartFor(l);save();applyJourney();toast(`${T.plan(l)} is now your weekly plan`);vPlan()};
     if(S.plan?.name===T.plan(l)){S.settings.track=k;S.settings[T.key]=l;save();location.hash='gym';return}
     Object.values(S.plan.days||{}).some(d=>d?.items?.length)?confirmBox(`Make ${T.plan(l)} your weekly plan? It replaces your current plan.`,go,'Yes, use it'):go()});
   $('#app').querySelectorAll('[data-see]').forEach(b=>b.onclick=()=>{S.settings.track=b.dataset.see;save();location.hash='gym';setTimeout(()=>$('#prog')?.scrollIntoView({block:'start'}),60)});
@@ -942,7 +966,7 @@ async function getJSON(url,onp){const r=await fetch(url);const reader=r.body?.ge
     const [b,ex]=await Promise.all([getJSON('body.json'),getJSON('exercises.json',g=>{$('#pg').style.width=Math.min(100,g/32e4)+'%';$('#pgt').textContent=`${Math.round(g/1024).toLocaleString()} KB`})]);
     BODY=b;EX=ex;for(const e of EX){e.P=regs([e.t]);e.k=(e.n+' '+e.t+' '+e.b+' '+e.q).toLowerCase();EXI[e.i]=e}
   }catch(err){$('#app').innerHTML='<div class="card"><h2>Couldn’t load the exercise library</h2><p>Please reload the page.</p></div>';return}
-  renderTabs('home');route();
+  renderTabs('home');try{applyJourney()}catch(e){}route();
   if(S.active&&location.hash!=='#workout')toast('You have a workout in progress');
   /* cloud sync */
   try{
