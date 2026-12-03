@@ -391,18 +391,87 @@ function ramCard(){
   <p class="small mute" style="margin-top:12px">Feeling dizzy, faint or very thirsty while fasting? Stop training. If you have diabetes, low blood pressure, are pregnant or take medicine, ask your doctor before training while fasting.</p>
   <button class="btn sm" id="ramSet" style="margin-top:6px;background:transparent;color:inherit;border-color:#fff5">Change times or turn off</button></section>`;
 }
+/* ---------- daily program (Power Fitness) ---------- */
+const LV=['Beginner','Intermediate','Advanced'];
+const R3={b:['12-15','10-12','8-10'],f:['12-15','12-15','10-12'],c:['20 sec','30 sec','40 sec']};
+const PD={
+ up:{n:'Upper Body',f:'Chest, back, shoulders and arms',it:[
+  ['W','2259',1,'5 min',0],['W','3094',[1,1,2],['30 sec','40 sec','45 sec'],30],
+  ['M','0577',[2,3,4],R3.b,[75,75,90]],['M','0150',[2,3,4],R3.b,[75,75,90]],['M',[null,'1299','1299'],3,R3.b,[0,75,90]],
+  ['M','0405',[2,3,3],R3.b,[75,75,90]],['M','0861',[2,3,4],R3.b,[75,75,90]],['M','1030',[2,3,3],R3.f,60],
+  ['M',['0493','0662','0662'],[2,3,3],['8-10','10-12','15-20'],60],['M','0313',[2,2,3],R3.f,60],['M','0200',[2,2,3],R3.f,60],
+  ['F','0630',[2,3,3],R3.c,30],['F',[null,'2612','2612'],3,['','40 sec','60 sec'],30],['F',[null,null,'1160'],3,'10',45]]},
+ lo:{n:'Lower Body',f:'Legs and glutes, with weighted squats',it:[
+  ['W','2138',1,'5 min',0],['W','3502',1,'10 each',0],
+  ['M','0739',[2,3,4],R3.b,[90,90,120]],['M','1760',[2,3,3],['12','10-12','10-12'],[75,75,90]],['M',[null,null,'5516'],4,'8-10',120],
+  ['M','0585',[2,3,3],R3.f,60],['M','0586',[2,3,3],R3.f,60],['M','1459',[2,3,3],R3.b,[75,75,90]],
+  ['M','0597',[2,2,3],'15',45],['M','0598',[2,2,3],'15',45],['M','0605',[2,3,4],'15',45],
+  ['F','11782',[2,3,4],['20 sec','30 sec','40 sec'],30],['F',[null,'0514','0514'],3,['','12','15'],45]]},
+ core:{n:'Core & Cardio',f:'Abs, obliques and a steady cardio block',it:[
+  ['W','2192',1,'5 min',0],
+  ['M','0463',[2,3,3],['20','30','45'],45],['M','1452',[2,3,3],'12-15',45],['M','0687',[2,3,3],['16','20','30'],45],
+  ['M',['2899','0715','0715'],[2,2,3],['15','25','40'],45],['M',['0872','0872','0472'],[2,3,3],['10-12','12-15','10-12'],45],
+  ['M','0276',[2,3,3],'10 each',45],['M',[null,'0175','0175'],3,'12-15',45],['M','0630',[2,3,3],['20 sec','30 sec','45 sec'],30],
+  ['F','1161',1,['8 min','10 min','15 min'],0],['F','3666',1,['10 min','15 min','20 min'],0]]},
+ full:{n:'Full Body',f:'Every major muscle, plus a burpee finisher',it:[
+  ['W','3094',1,['30 sec','45 sec','60 sec'],30],['W','2612',1,['1 min','2 min','3 min'],30],
+  ['M',['1760','2968','2968'],[2,3,4],R3.b,[75,75,90]],['M',[null,null,'0770'],4,'8-10',120],['M','0577',[2,3,3],R3.b,75],
+  ['M',['0150','0150','0606'],[2,3,4],R3.b,[75,75,90]],['M','0336',[2,3,3],['8 each','10 each','12 each'],75],
+  ['M','2146',[2,3,3],R3.b,75],['M','0426',[2,3,3],R3.b,75],['M','0463',[2,2,3],['20','30','45'],45],
+  ['F','1160',[2,3,4],['5','10','12'],45],['F','0630',[2,3,3],R3.c,30],['F','3094',[2,2,3],['30 sec','40 sec','45 sec'],30]]},
+ up2:{n:'Shoulders, Arms & Back',f:'A second upper day on different machines',it:[
+  ['W','2192',1,'5 min',0],['W','3094',1,'40 sec',30],
+  ['M','1299',[2,3,4],R3.b,75],['M',['1350','0606','0606'],[2,3,4],R3.b,[75,75,90]],['M','1454',[2,3,3],R3.b,75],
+  ['M','0584',[2,3,3],R3.f,60],['M','0188',[2,3,3],R3.f,60],['M','0575',[2,3,3],R3.f,60],['M','0607',[2,3,3],R3.f,60],['M','11060',[2,3,3],'12-15',60],
+  ['F','2612',[2,3,3],['40 sec','60 sec','90 sec'],30],['F','0662',[2,2,3],['8','12','20'],45]]},
+ lo2:{n:'Glutes, Legs & HIIT',f:'Glute-focused legs, then 4 rounds of HIIT',it:[
+  ['W','2138',1,'5 min',0],
+  ['M','2146',4,'8-10',90],['M','0770',4,'8-10',120],['M','3617',3,'12',90],['M','0431',3,'10 each',75],
+  ['M','0599',3,'12',60],['M','1037',3,'12 each',45],['M','0597',3,'15',45],
+  ['F','1160',4,'10',30],['F','0514',4,'15',30],['F','0630',4,'40 sec',30],['F','3094',4,'45 sec',30]]},
+ rec:{n:'Active Recovery',f:'Easy walk and stretches to help you recover',it:[
+  ['W','2259',1,['20 min','25 min','30 min'],0],
+  ['M','3502',1,'10 each',0],['M','4580',2,'10',30],['M','1482',2,'20 sec',30],['M','0945',2,'30',30]]}};
+const PWEEK=[['up','lo','core',null,'full','rec',null],['up','lo','core','full','up2','rec',null],['up','lo','core','full','up2','lo2','rec']];
+const SECN={W:'Warm-up',M:'Main workout',F:'Finisher'};
+const pick=(v,l)=>Array.isArray(v)?v[l]:v;
+function progDay(key,l){const d=PD[key];return{name:d.n,focus:d.f,items:d.it.map(([s,id,se,re,rs])=>({sec:s,id:pick(id,l),sets:pick(se,l),reps:String(pick(re,l)),rest:pick(rs,l)})).filter(x=>x.id&&EXI[x.id]&&x.sets)}}
+function progPlan(l){const days={};PWEEK[l].forEach((k,i)=>{if(k){const d=progDay(k,l);days[i]={name:d.name,items:d.items.map(({id,sets,reps,rest})=>it(id,sets,reps,rest))}}});return{name:`Power Fitness program (${LV[l]})`,days}}
+let PSEL=null;
+function progCard(){
+  const l=S.settings.lvl??0,ti=todayIdx();if(PSEL==null)PSEL=ti;const key=PWEEK[l][PSEL];const active=S.plan&&S.plan.name===`Power Fitness program (${LV[l]})`;
+  const d=key?progDay(key,l):null;
+  return`<section class="card" id="prog"><h2>Daily program</h2><p class="small mute" style="margin:4px 0 10px">Every day planned for you with the gym's machines, dumbbells and cardio. Pick your level, then just open the app and tap Start.</p>
+  <div class="chips">${LV.map((n,i)=>`<button class="chip ${l===i?'on':''}" data-lv="${i}">${n}</button>`).join('')}</div>
+  <p class="small mute" style="margin:8px 0">${['4 days a week. Light weights, learn the movements. Stop 2–3 reps before it gets hard.','5 days a week. Moderate weights, last 1–2 reps should feel hard.','6 days a week. Heavier weights, more sets and harder finishers.'][l]}</p>
+  <div class="chips" style="margin-top:4px">${DAYS.map((n,i)=>{const k=PWEEK[l][i];return`<button class="chip ${PSEL===i?'on':''}" data-pd="${i}" style="${i===ti?'outline:2px solid var(--red);outline-offset:1px':''}">${n} · ${k?esc(PD[k].n.split(' ')[0]):'Rest'}</button>`}).join('')}</div>
+  ${d?`<h3 style="margin-top:14px">${DAYL[PSEL]}: ${esc(d.name)}</h3><p class="small mute" style="margin:2px 0 8px">${esc(d.focus)} · ${d.items.length} exercises · about ${Math.round(d.items.reduce((a,x)=>a+(/min/.test(x.reps)?num(x.reps):x.sets*(1+(x.rest||0)/60)),0)/5)*5} min</p>
+   ${['W','M','F'].map(s=>{const xs=d.items.filter(x=>x.sec===s);return xs.length?`<p class="small" style="margin:12px 0 4px"><b>${SECN[s]}</b></p><div class="list">${xs.map(x=>{const e=EXI[x.id];return`<button class="item" data-ex="${e.i}"><span class="mini">${miniMap(e)}</span><span><span class="t">${esc(e.n)}</span><br><span class="small mute">${x.sets>1?`${x.sets} × `:''}${esc(x.reps)}${/[a-z]/i.test(x.reps)?'':(e.h?' sec':' reps')}${x.rest?` · rest ${x.rest}s`:''}${GYMOF[e.i]?` · ${esc(GYMOF[e.i][0])}`:''}</span></span><span></span></button>`}).join('')}</div>`:''}).join('')}
+   <p></p><button class="btn pri wide" id="pStart">▶ Start ${esc(d.name)}</button>`:`<div class="empty" style="padding:14px 0"><p><b>${DAYL[PSEL]}: rest day.</b> Rest helps your muscles grow. A short walk is fine.</p></div>`}
+  <p></p>${active?`<p class="small" style="margin:0">✓ This is your weekly plan, so Home shows today's workout.</p>`:`<button class="btn wide" id="pUse">Make ${LV[l]} my weekly plan</button>`}</section>`;
+}
+function bindProg(){
+  const box=$('#prog');if(!box)return;const l=S.settings.lvl??0;
+  box.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{S.settings.lvl=+b.dataset.lv;save();vGym()});
+  box.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{PSEL=+b.dataset.pd;vGym();setTimeout(()=>$('#prog')?.scrollIntoView({block:'start'}),0)});
+  $('#pStart')?.addEventListener('click',()=>{const d=progDay(PWEEK[l][PSEL],l);if(S.active){toast('Finish or discard your current workout first');location.hash='workout';return}
+    S.active={id:Date.now(),start:Date.now(),name:d.name,entries:d.items.map(x=>newEntry(x.id,x.sets,x.reps,x.rest))};save({now:true});unlockAudio();location.hash='workout'});
+  $('#pUse')?.addEventListener('click',()=>{const go=()=>{S.plan=progPlan(l);save();toast(`${LV[l]} program is now your weekly plan`);vGym()};Object.values(S.plan.days||{}).some(d=>d?.items?.length)?confirmBox(`Replace your current weekly plan with the ${LV[l]} program?`,go,'Replace'):go()});
+}
 const GOPEN=new Set();
 function vGym(){
   const tot=GYM.reduce((a,[,m])=>a+m.length,0);
   $('#app').innerHTML=`${L.pick?`<div class="card row" style="background:var(--blue);color:#fff;border:0"><b style="flex:1">Tap an exercise to add it ${L.pick.kind==='plan'?`to ${DAYL[L.pick.day]}`:'to your workout'}</b></div>`:''}
   <h1>My Gym: Power Fitness</h1><p class="mute">${tot} machines. Tap a machine to see what you can do on it.</p>
-  <div class="row" style="margin-bottom:14px"><button class="btn sm" id="gAll">Open all</button><a class="btn sm" href="#plan">Machine-only plan</a></div>
+  ${progCard()}
+  <h2 style="margin:22px 0 6px">All machines</h2><div class="row" style="margin-bottom:6px"><button class="btn sm" id="gAll">Open all</button></div>
   ${GYM.map(([sec,ms])=>`<h2 style="margin:18px 0 10px">${esc(sec)}</h2><div class="list">${ms.map(([m,ids])=>`<details class="card" style="margin:0" data-m="${esc(m)}" ${GOPEN.has(m)?'open':''}><summary class="row" style="cursor:pointer;flex-wrap:nowrap"><span class="mini" style="width:40px">${EXI[ids[0]]?miniMap(EXI[ids[0]]):''}</span><b style="flex:1">${esc(m)}</b><span class="small mute">${ids.length} exercises</span></summary>
     <div class="list" style="margin-top:10px">${ids.map(i=>EXI[i]).filter(Boolean).map(e=>`<button class="item" data-ex="${e.i}"><span class="mini">${miniMap(e)}</span><span><span class="t">${esc(e.n)}</span><br><span class="small mute">${esc(cap(e.t))}${VID[e.i]?' · ▶ video':''}</span></span><span class="tag">${esc(e.c)}</span></button>`).join('')}</div></details>`).join('')}</div>`).join('')}
   <p class="small mute" style="margin-top:16px">Machines from your list. "Head squat" is shown as hack squat; for "Rowing machines" both the cardio rower and machine rows are listed. Exact handles and seats differ by brand, so set the machine to fit you before the first set.</p>`;
   const app=$('#app');
   app.querySelectorAll('details[data-m]').forEach(d=>d.addEventListener('toggle',()=>{d.open?GOPEN.add(d.dataset.m):GOPEN.delete(d.dataset.m)}));
   app.onclick=e=>{const b=e.target.closest('[data-ex]');if(!b)return;if(L.pick)addPicked(b.dataset.ex);else location.hash='ex-'+b.dataset.ex};
+  bindProg();
   $('#gAll').onclick=()=>{GYM.forEach(([,ms])=>ms.forEach(([m])=>GOPEN.add(m)));vGym()};
 }
 function vHome(){
@@ -414,12 +483,12 @@ function vHome(){
   $('#app').innerHTML=`
   <h1>${new Date().getHours()<12?'Good morning':new Date().getHours()<17?'Good afternoon':'Good evening'}${S.settings.name?`, ${esc(S.settings.name)}`:''}</h1><p class="mute" style="margin:4px 0 0"><b>${DAYL[ti]}</b>, ${new Date().toLocaleDateString(undefined,{day:'numeric',month:'long'})}</p>
   <button class="btn blue wide" id="homeInst" style="margin-top:14px;${DEFERRED&&!window.matchMedia('(display-mode: standalone)').matches?'':'display:none'}">Install Rep Room on your phone</button>
-  <div style="margin-top:14px">${calcCard()}</div><a class="card row" href="#gym" style="text-decoration:none;color:inherit;flex-wrap:nowrap"><span class="logo"><i></i></span><span style="flex:1"><b>My Gym: Power Fitness</b><br><span class="small mute">${GYM.reduce((a,[,m])=>a+m.length,0)} machines · exercises for each one</span></span><span class="btn sm">Open</span></a>${ramCard()}${ramCfg().on?'':'<p class="small" style="margin:-4px 0 14px">Fasting this month? <a href="#settings" style="color:var(--red);font-weight:600">Turn on Ramadan mode</a></p>'}
+  <div style="margin-top:14px">${calcCard()}</div><a class="card row" href="#gym" style="text-decoration:none;color:inherit;flex-wrap:nowrap"><span class="logo"><i></i></span><span style="flex:1"><b>My Gym: Power Fitness</b><br><span class="small mute">${GYM.reduce((a,[,m])=>a+m.length,0)} machines · daily program for every level</span></span><span class="btn sm">Open</span></a>${ramCard()}${ramCfg().on?'':'<p class="small" style="margin:-4px 0 14px">Fasting this month? <a href="#settings" style="color:var(--red);font-weight:600">Turn on Ramadan mode</a></p>'}
   <p class="mute">${S.active?'You have a workout in progress.':day?.items?.length?`Today is <b>${esc(day.name)}</b> — ${day.items.length} exercises.`:Object.keys(S.plan.days).length?`Rest day. Next session: ${next||'—'}.`:'No plan yet — pick a ready-made plan or build your own.'}</p>
   <div class="card">
     ${S.active?`<button class="btn pri wide" data-go="workout">Continue workout</button>`:
-    day?.items?.length?`<div class="list">${day.items.map(i=>{const ex=EXI[i.id];return ex?`<a class="item" href="#ex-${ex.i}" style="text-decoration:none;color:inherit"><span class="mini">${miniMap(ex)}</span><span><span class="t">${esc(ex.n)}</span><br><span class="small mute">${i.sets} × ${esc(i.reps)} ${ex.h?'sec':'reps'} · rest ${i.rest}s</span></span><span></span></a>`:''}).join('')}</div><p></p><button class="btn pri wide" id="startToday">Start ${esc(day.name)}</button>`:
-    `<div class="row"><a class="btn pri" href="#plan">Choose a plan</a><button class="btn" id="startEmpty">Start an empty workout</button></div>`}
+    day?.items?.length?`<div class="list">${day.items.map(i=>{const ex=EXI[i.id];return ex?`<a class="item" href="#ex-${ex.i}" style="text-decoration:none;color:inherit"><span class="mini">${miniMap(ex)}</span><span><span class="t">${esc(ex.n)}</span><br><span class="small mute">${i.sets} × ${esc(i.reps)}${/[a-z]/i.test(i.reps)?'':(ex.h?' sec':' reps')} · rest ${i.rest}s</span></span><span></span></a>`:''}).join('')}</div><p></p><button class="btn pri wide" id="startToday">Start ${esc(day.name)}</button>`:
+    `<div class="row"><a class="btn pri" href="#gym">Pick a daily program</a><a class="btn" href="#plan">Choose a plan</a><button class="btn" id="startEmpty">Start an empty workout</button></div>`}
   </div>
   <div class="grid2">
     <div class="stat"><small>Workouts this week</small><span class="big">${wk.length}</span></div>
@@ -598,6 +667,7 @@ function incFor(ex){
 }
 function suggest(id,target){
   const ex=EXI[id];if(!ex)return null;const last=lastSetsFor(id);
+  if(/sec|min/i.test(String(target||''))&&!ex.h)return{k:'stay',w:'',r:String(target).match(/\d+/)?.[0]||'',msg:`Timed: ${target}. Go at a steady pace you can keep for the whole time.`};
   const nums=String(target||'').match(/\d+/g);let lo=nums?+nums[0]:8,hi=nums?+(nums[1]||nums[0]):12;
   if(!last||!last.length)return{k:'first',w:'',r:nums?String(lo):'',msg:ex.h?`First time: hold as long as you can with good form, then stop.`:`First time: pick a weight you can lift ${lo}${hi>lo?'–'+hi:''} times with about 2 reps to spare.`};
   const ram=S.settings.ram?.on;const u=S.settings.unit;
@@ -632,7 +702,7 @@ function vWork(){
   $('#app').innerHTML=`<div class="row"><div style="flex:1"><h1>${esc(A.name)}</h1><span class="mute" id="clk"></span></div><button class="btn pri" id="fin">Finish</button></div>${ramCfg().on&&ramCfg().light?'<p class="sug first">Ramadan: lighter session (1 fewer set, +30 s rest). Stop if you feel dizzy and drink as soon as you can.</p>':''}<p></p>
   ${A.entries.map((e,ei)=>{const ex=EXI[e.id];if(!ex)return'';const pb=bestFor(e.id);return`<div class="card"><div class="row" style="flex-wrap:nowrap"><span class="mini" style="width:44px">${miniMap(ex)}</span><a href="#ex-${ex.i}" style="flex:1;color:inherit;font-weight:700;text-transform:capitalize">${esc(ex.n)}</a><button class="ico" data-xm="${ei}" aria-label="Exercise menu">⋯</button></div>
    ${e.sug?`<p class="sug ${e.sug.k}">${esc(e.sug.msg)}</p>`:''}
-   <p class="small mute" style="margin:4px 0 0">${e.target?`Target ${esc(e.target)} ${ex.h?'sec':'reps'} · `:''}Rest ${e.rest}s${pb.e?` · Best ${pb.w}×${pb.r}`:''}</p>
+   <p class="small mute" style="margin:4px 0 0">${e.target?`Target ${esc(e.target)}${/[a-z]/i.test(e.target)?'':(ex.h?' sec':' reps')} · `:''}Rest ${e.rest}s${pb.e?` · Best ${pb.w}×${pb.r}`:''}</p>
    <div class="hdr"><span>Set</span><span>${ex.h||ex.q==='body weight'?`Extra ${u}`:u}</span><span>${ex.h?'Seconds':'Reps'}</span><span>Done</span></div>
    ${e.sets.map((s,si)=>`<div class="set ${s.done?'done':''}"><span class="n">${si+1}</span><input type="number" inputmode="decimal" step="0.5" min="0" data-e="${ei}" data-s="${si}" data-k="w" value="${esc(s.w)}" aria-label="Weight set ${si+1}"><input type="number" inputmode="numeric" min="0" data-e="${ei}" data-s="${si}" data-k="r" value="${esc(s.r)}" aria-label="Reps set ${si+1}"><button class="ck" data-e="${ei}" data-s="${si}" aria-label="Mark set ${si+1} done">${s.done?'✓':''}</button></div>`).join('')}
    <div class="row" style="margin-top:10px"><button class="btn sm" data-add="${ei}">+ Add set</button>${e.sets.length>1?`<button class="btn sm ghost" data-del="${ei}">− Remove last set</button>`:''}</div></div>`}).join('')}
