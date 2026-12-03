@@ -58,7 +58,7 @@ a.btn,a.ico{text-decoration:none;color:inherit}
 .tag.r{background:var(--red);color:#fff}.tag.y{background:var(--yel);color:#18191b}.tag.b{background:var(--blue);color:#fff}
 input[type=text],input[type=number],input[type=search],select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;width:100%}
 textarea{min-height:120px;font:14px/1.4 ui-monospace,monospace}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;min-height:60px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:600}
 nav.tabs a.on{color:var(--red)}
 nav.tabs svg{width:24px;height:24px}
@@ -318,7 +318,7 @@ function streak(){const weeks=new Set(S.workouts.map(w=>wkey(w.end)));let n=0,d=
 /* ---------- views ---------- */
 const ICONS={home:'<path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',library:'<path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/>',plan:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',workout:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',stats:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',friends:'<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c.5-4 3.5-6 7-6s6.5 2 7 6M16 14c3 0 5 2 6 5"/>'};
 const STANDALONE=true;
-const TABS=[['home','Home'],['library','Exercises'],['plan','Plan'],['workout','Workout'],['stats','Progress']];
+const TABS=[['home','Home'],['library','Exercises'],['plan','Plan'],['workout','Workout'],['stats','Progress'],['friends','Friends']];
 function renderTabs(cur){$('#tabs').innerHTML=TABS.map(([k,l])=>`<a href="#${k}" class="${cur===k?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>${l}${k==='workout'&&S.active?' •':''}</a>`).join('')}
 
 const L={q:'',bp:'',eq:'',cat:'',mus:'',gym:false,n:40,pick:null};
@@ -327,7 +327,7 @@ function route(){
   const h=(location.hash||'#home').slice(1);
   if(h.startsWith('ex-')){openEx(h.slice(3));return}
   closeSheet();
-  const v=['home','library','plan','workout','stats','settings','gym'].includes(h)?h:'home';
+  const v=['home','library','plan','workout','stats','friends','settings','gym'].includes(h)?h:'home';
   renderTabs(v==='gym'?'library':v);updateMode();$('#app').onclick=null;
   ({gym:vGym,home:vHome,library:vLib,plan:vPlan,workout:vWork,stats:vStats,friends:vFriends,settings:vSet})[v]();
   window.scrollTo(0,0);
@@ -904,23 +904,44 @@ function vStats(){
 }
 
 /* ---------- friends ---------- */
-let BOARD=[],boardSub=null;
-async function pushBoard(){if(!DB||!UID)return;const k=wkey(Date.now()),ws=S.workouts.filter(w=>wkey(w.end)===k);const st=ws.reduce((a,w)=>{const s=wStats(w);a.s+=s.sets;a.v+=s.vol;return a},{s:0,v:0});
-  try{await DB.doc(`board/${UID}`).set({wk:k,n:ws.length,s:st.s,v:Math.round(st.v),u:S.settings.unit,st:streak(),total:S.workouts.length,t:Date.now()})}catch(e){}}
+/* ---------- friends leaderboard (Google Sheet via Apps Script) ---------- */
+const BOARD_URL_DEFAULT='';
+const boardURL=()=>(S.settings.boardUrl||BOARD_URL_DEFAULT||'').trim();
+function myId(){if(!S.settings.devId){S.settings.devId='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{localStorage.setItem('reproom',JSON.stringify(S))}catch(e){}}return S.settings.devId}
+function weekTotals(){const k=wkey(Date.now()),ws=S.workouts.filter(w=>wkey(w.end)===k);const st=ws.reduce((a,w)=>{const s=wStats(w);a.s+=s.sets;a.v+=s.vol;return a},{s:0,v:0});return{week:k,workouts:ws.length,sets:st.s,volume:Math.round(st.v),unit:S.settings.unit,streak:streak(),total:S.workouts.length}}
+async function pushBoard(){
+  const u=boardURL(),g=S.settings.group,n=S.settings.boardName;if(!u||!g||!n)return false;
+  try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({id:myId(),group:g,name:n,...weekTotals()})});const j=await r.json().catch(()=>({}));return !!j.ok}catch(e){return false}
+}
+let BOARD=null,BOARD_T=0;
+async function loadBoard(){const u=boardURL(),g=S.settings.group;if(!u||!g)return null;
+  const r=await fetch(`${u}?group=${encodeURIComponent(g)}`);const j=await r.json();if(!j.ok)throw new Error(j.error||'board error');
+  BOARD=j.rows;BOARD_T=Date.now();try{localStorage.setItem('reproom_board',JSON.stringify({rows:BOARD,t:BOARD_T,g}))}catch(e){}return BOARD}
+function inviteText(){return`Join our Rep Room gym leaderboard 💪\n1. Open ${location.origin+location.pathname}\n2. Install it (menu ⋮ → Install app)\n3. Go to Friends, type your name and the group code: ${S.settings.group}\nEvery workout you finish updates the board.`}
 async function vFriends(){
-  if(!DB||!UID){$('#app').innerHTML=`<h1>Gym friends</h1><div class="card"><p>The friends board needs you to be signed in to Claude while viewing this page.</p><p class="small mute">Your workouts are still saved on this device.</p></div>`;return}
+  const s=S.settings,app=$('#app');
+  if(!boardURL()){app.innerHTML=`<h1>Gym friends</h1><div class="card"><h3>Leaderboard not connected yet</h3><p class="small">The leaderboard needs its Google Sheet link. If you set it up, paste the Web app link below.</p><label class="small mute">Leaderboard link<input type="text" id="bu" placeholder="https://script.google.com/macros/s/…/exec"></label><p></p><button class="btn pri" id="bus">Save</button></div>`;
+    $('#bus').onclick=()=>{const v=$('#bu').value.trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(v)){toast('That doesn’t look like an Apps Script web app link');return}s.boardUrl=v;save();vFriends()};return}
+  if(!s.group||!s.boardName){app.innerHTML=`<h1>Gym friends</h1><p class="mute">Join your gym group to see this week’s leaderboard.</p><div class="card">
+    <label class="small mute">Your name on the board<input type="text" id="fn" maxlength="30" value="${esc(s.boardName||s.name||'')}" placeholder="e.g. Nida"></label>
+    <label class="small mute" style="margin-top:10px;display:block">Group code (same for all friends)<input type="text" id="fg" maxlength="30" value="${esc(s.group||'')}" placeholder="e.g. POWERFIT" style="text-transform:uppercase"></label>
+    <p class="small mute">Only your name and this week’s totals (workouts, sets, volume, streak) are shared. Your plan and history stay on your phone.</p>
+    <button class="btn pri wide" id="fj">Join leaderboard</button></div>`;
+    $('#fj').onclick=async()=>{const n=$('#fn').value.trim().slice(0,30),g=$('#fg').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,30);if(!n||!g){toast('Add your name and the group code');return}s.boardName=n;s.group=g;save();$('#fj').textContent='Joining…';await pushBoard();vFriends()};return}
   const k=wkey(Date.now());
-  const draw=async()=>{if(location.hash!=='#friends')return;
-    const rows=BOARD.map(r=>({...r,cur:r.wk===k})).sort((a,b)=>(b.cur?b.v:0)-(a.cur?a.v:0)||b.total-a.total);
-    let names={};try{names=await USER.profiles(rows.map(r=>r.id))}catch(e){}
-    if(location.hash!=='#friends')return;
-    $('#app').innerHTML=`<h1>Gym friends</h1><p class="mute">This week’s leaderboard. Everyone who opens this page and trains shows up here.</p>
-    <div class="list">${rows.map((r,i)=>`<div class="card" style="margin:0"><div class="day ${r.id===UID?'today':''}"><span class="d">${i+1}</span><span><b>${esc(names[r.id]?.name||(r.id===UID?'You':'Gym friend'))}</b>${r.id===UID?' <span class="tag">you</span>':''}<br><span class="small mute">${r.cur?`${r.n} workouts · ${r.s} sets this week`:'No workouts yet this week'} · ${r.st||0}-week streak · ${r.total||0} total</span></span><span class="small"><b>${r.cur?Number(r.v).toLocaleString():0}</b> ${esc(r.u||'kg')}</span></div></div>`).join('')||'<p class="mute">No one yet — finish a workout to appear here.</p>'}</div>
-    <div class="card" style="margin-top:14px"><h3>Invite your friends</h3><p class="small">Share this page from its menu on claude.ai and give your friends <b>Contributor</b> access, so they can save their own workouts. Each person’s plan and history stay private; only this weekly summary is shared.</p></div>`};
-  $('#app').innerHTML='<h1>Gym friends</h1><p class="mute">Loading the board…</p>';
-  if(!boardSub){const to=setTimeout(()=>{if(location.hash==='#friends'&&!BOARD.length)$('#app').innerHTML='<h1>Gym friends</h1><p class="mute">The board can’t be reached right now. Your own data is safe.</p>'},10000);
-    boardSub=DB.collection('board').onSnapshot(s=>{clearTimeout(to);BOARD=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,wk:String(x.wk||''),n:+x.n||0,s:+x.s||0,v:+x.v||0,u:String(x.u||'kg'),st:+x.st||0,total:+x.total||0}});draw()},()=>{clearTimeout(to)})}
-  else draw();
+  const draw=(rows,note)=>{if(location.hash!=='#friends')return;const me=myId();
+    const list=(rows||[]).map(r=>({...r,cur:String(r.week)===k})).sort((a,b)=>((b.cur?b.workouts:0)-(a.cur?a.workouts:0))||((b.cur?b.sets:0)-(a.cur?a.sets:0))||(b.total-a.total));
+    app.innerHTML=`<div class="row"><h1 style="flex:1">Gym friends</h1><button class="btn sm" id="frf">↻ Refresh</button></div><p class="mute small">Group <b>${esc(s.group)}</b> · this week’s leaderboard, ranked by workouts, then sets.${note?` ${esc(note)}`:''}</p>
+    <div class="list">${list.map((r,i)=>`<div class="card" style="margin:0"><div class="day ${r.id===me?'today':''}"><span class="d">${i<3&&r.cur&&r.workouts?['🥇','🥈','🥉'][i]:i+1}</span><span><b>${esc(r.name)}</b>${r.id===me?' <span class="tag">you</span>':''}<br><span class="small mute">${r.cur?`${num(r.workouts)} workout${num(r.workouts)===1?'':'s'} · ${num(r.sets)} sets`:'No workouts yet this week'} · ${num(r.streak)}-week streak · ${num(r.total)} total</span></span><span class="small" style="text-align:right"><b>${r.cur?num(r.volume).toLocaleString():0}</b><br>${esc(r.unit||'kg')}</span></div></div>`).join('')||'<div class="card empty"><p>No one here yet. Finish a workout, or invite your friends.</p></div>'}</div>
+    <div class="card" style="margin-top:14px"><h3>Invite your friends</h3><p class="small">Send them the app link and your group code <b>${esc(s.group)}</b>.</p><div class="row"><a class="btn pri" href="https://wa.me/?text=${encodeURIComponent(inviteText())}" target="_blank" rel="noopener">Invite on WhatsApp</a><button class="btn" id="fcp">Copy invite</button></div></div>
+    <details class="card"><summary><b>Board settings</b></summary><label class="small mute">Your name<input type="text" id="fn2" value="${esc(s.boardName)}" maxlength="30"></label><label class="small mute" style="display:block;margin-top:8px">Group code<input type="text" id="fg2" value="${esc(s.group)}" maxlength="30"></label><p></p><div class="row"><button class="btn sm" id="fsv">Save</button><button class="btn sm" id="flv" style="color:var(--red)">Leave group</button></div></details>`;
+    $('#frf').onclick=()=>refresh(true);$('#fcp').onclick=async()=>{try{await navigator.clipboard.writeText(inviteText());toast('Invite copied')}catch(e){toast('Could not copy')}};
+    $('#fsv').onclick=async()=>{s.boardName=$('#fn2').value.trim().slice(0,30)||s.boardName;s.group=$('#fg2').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,30)||s.group;save();await pushBoard();refresh(true)};
+    $('#flv').onclick=()=>confirmBox('Leave this group? Your row stays in the sheet until the owner removes it.',()=>{s.group='';save();vFriends()},'Leave')};
+  const refresh=async(force)=>{if(!force&&BOARD&&Date.now()-BOARD_T<60000){draw(BOARD);return}
+    try{draw(BOARD||JSON.parse(localStorage.getItem('reproom_board')||'null')?.rows||[],'Updating…')}catch(e){}
+    try{await pushBoard();draw(await loadBoard())}catch(e){let c=null;try{c=JSON.parse(localStorage.getItem('reproom_board')||'null')}catch(_){}draw(c?.rows||[],navigator.onLine?'Couldn’t reach the board right now.':'You’re offline: showing the last saved board.')}};
+  refresh(false);
 }
 
 /* ---------- settings ---------- */
