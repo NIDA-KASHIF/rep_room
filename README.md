@@ -28,6 +28,23 @@ Built for me and my gym friends at Power Fitness Gym. Every machine at the gym h
 
 ---
 
+## Friends leaderboard (Google Sheet)
+
+The Friends tab shows a weekly leaderboard for your gym group. The data lives in a Google Sheet you own, run by a small Google Apps Script ([`server/leaderboard.gs`](server/leaderboard.gs)). Only each person's name and weekly totals are shared; plans and history stay on their phones.
+
+**One-time setup (owner):**
+1. Create a new Google Sheet, for example "Rep Room Leaderboard".
+2. In the Sheet: **Extensions → Apps Script**. Delete what is there and paste everything from `server/leaderboard.gs`. Save.
+3. **Deploy → New deployment →** type **Web app**. Execute as: **Me**. Who has access: **Anyone**. Click **Deploy** and allow the permissions Google asks for.
+4. Copy the **Web app URL** (it ends in `/exec`).
+5. Put it in `index.html` as `BOARD_URL_DEFAULT`, or paste it in the app under Friends.
+
+**Friends:** open the app, go to **Friends**, type a name and the group code (for example `POWERFIT`). Every finished workout updates the board.
+
+Anyone who has the link and the group code can post to the board, so share it only with your group. You can delete rows in the Sheet at any time.
+
+---
+
 ## Install on your phone
 
 **Android (Chrome)**
@@ -65,6 +82,7 @@ After you change any file, also open `sw.js` and raise `VERSION` (for example fr
 | `sw.js` | Service worker for offline use |
 | `icons/` | App icons (192, 512, maskable, Apple touch) |
 | `LICENSE` | GNU AGPL v3.0 licence text |
+| `server/leaderboard.gs` | Google Apps Script for the friends leaderboard |
 | `NOTICE.txt` | Credits and licence details |
 
 ---
