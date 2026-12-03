@@ -128,6 +128,10 @@ svg.bm .pulse{animation:pl 1s ease-in-out 2}
 .ram{background:linear-gradient(135deg,#123a33,#0d2622);color:#f3efe2;border:0}
 .ram .mute{color:#c9d6cf}.ram .t2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .ram .t2 div{background:#ffffff14;border-radius:10px;padding:10px}.ram b.tm{display:block;font:700 22px "Barlow Condensed";white-space:nowrap}
+.modebar{display:flex;align-items:center;gap:10px;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600}
+.modebar.heart{background:light-dark(#fdeaea,#3a1c20);color:light-dark(#a3142a,#ff9aa6);border:1px solid currentColor}
+.modebar.senior{background:light-dark(#e8eefc,#1e2a44);color:light-dark(#1f4fbf,#9dbcff);border:1px solid currentColor}
+.modebar .btn{min-height:32px;padding:0 10px;font-size:13px;border-color:currentColor;color:inherit;background:transparent}
 .toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:90;background:var(--yel);color:#18191b;font-weight:700;padding:10px 18px;border-radius:12px;display:none;max-width:90vw}
 .toast.on{display:block}
 .loading{min-height:60vh;display:grid;place-items:center;text-align:center}
@@ -143,12 +147,12 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 </style>
 </head>
 <body>
-<header class="top">
+<header class="top" style="flex-wrap:wrap">
   <div class="logo"><i></i><span>Rep Room<small style="display:block;font:500 12px/1 Barlow,sans-serif;color:var(--mute);letter-spacing:.2px;margin-top:2px">by Nida Kashif</small></span></div>
   <span class="sp"></span>
   <span id="syncNote" class="small mute"></span>
   <a class="ico" href="#settings" aria-label="Settings">⋯</a>
-</header>
+<div id="modeBar" style="flex-basis:100%;display:none"></div></header>
 <main id="app" class="wrap"><div class="loading"><div><h2>Loading the exercise library…</h2><div class="prog"><i id="pg"></i></div><p class="mute small" id="pgt">0 KB</p></div></div></main>
 <div id="sheet" class="sheet" role="dialog" aria-modal="true"></div>
 <div id="dlg" class="dlg"><div class="card" id="dlgc"></div></div>
@@ -248,6 +252,7 @@ try{const l=JSON.parse(localStorage.getItem('reproom')||'null');if(l&&l.v)S=Obje
 if(!S.settings.nameSet)S.settings.name='';
 let saveH;
 function save(opts={}){
+  try{updateMode()}catch(e){}
   try{localStorage.setItem('reproom',JSON.stringify(S))}catch(e){}
   if(!DB||!UID)return;
   clearTimeout(saveH);saveH=setTimeout(pushCore,opts.now?0:1200);
@@ -309,7 +314,7 @@ function route(){
   if(h.startsWith('ex-')){openEx(h.slice(3));return}
   closeSheet();
   const v=['home','library','plan','workout','stats','settings','gym'].includes(h)?h:'home';
-  renderTabs(v==='gym'?'library':v);$('#app').onclick=null;
+  renderTabs(v==='gym'?'library':v);updateMode();$('#app').onclick=null;
   ({gym:vGym,home:vHome,library:vLib,plan:vPlan,workout:vWork,stats:vStats,friends:vFriends,settings:vSet})[v]();
   window.scrollTo(0,0);
 }
@@ -538,6 +543,15 @@ function vGym(){
   app.onclick=e=>{const b=e.target.closest('[data-ex]');if(!b)return;if(L.pick)addPicked(b.dataset.ex);else location.hash='ex-'+b.dataset.ex};
   bindProg();
   $('#gAll').onclick=()=>{GYM.forEach(([,ms])=>ms.forEach(([m])=>GOPEN.add(m)));vGym()};
+}
+/* ---------- special plan banner ---------- */
+function modeOf(){const n=S.plan?.name||'';if(/^Heart-safe program/.test(n))return{k:'heart',t:'❤️ Heart-safe plan',lv:(n.match(/\((.*)\)/)||[])[1]||''};if(/^Seniors 60\+ program/.test(n))return{k:'senior',t:'Seniors 60+ plan',lv:(n.match(/\((.*)\)/)||[])[1]||''};return null}
+function updateMode(){
+  const bar=document.getElementById('modeBar');if(!bar)return;const m=modeOf();
+  if(!m){bar.style.display='none';bar.innerHTML='';return}
+  bar.style.display='';bar.innerHTML=`<div class="modebar ${m.k}"><span style="flex:1">${m.t} · ${esc(m.lv)}</span><a class="btn" href="#gym" id="mbInfo">Safety notes</a><button class="btn" id="mbExit">Exit plan</button></div>`;
+  bar.querySelector('#mbInfo').onclick=()=>{S.settings.track=m.k;try{localStorage.setItem('reproom',JSON.stringify(S))}catch(e){}setTimeout(()=>document.getElementById('prog')?.scrollIntoView({block:'start'}),80)};
+  bar.querySelector('#mbExit').onclick=()=>confirmBox(`Leave the ${m.t.replace('❤️ ','')}? Your workout history stays. You can pick it again any time from the Plan tab.`,()=>{S.plan={name:'',days:{}};S.settings.track='gym';save();toast('You left the special plan');route()},'Exit plan');
 }
 function vHome(){
   const ti=todayIdx(),day=S.plan.days[ti];
