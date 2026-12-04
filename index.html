@@ -440,7 +440,7 @@ const PD={
   ['M',['1760','2968','2968'],[2,3,4],R3.b,[75,75,90]],['M',[null,null,'0770'],4,'8-10',120],['M','0577',[2,3,3],R3.b,75],
   ['M',['0150','0150','0606'],[2,3,4],R3.b,[75,75,90]],['M','0336',[2,3,3],['8 each','10 each','12 each'],75],
   ['M','2146',[2,3,3],R3.b,75],['M','0426',[2,3,3],R3.b,75],['M','0463',[2,2,3],['20','30','45'],45],
-  ['F','1160',[2,3,4],['5','10','12'],45],['F','0630',[2,3,3],R3.c,30],['F','3094',[2,2,3],['30 sec','40 sec','45 sec'],30]]},
+  ['F','1160',[2,3,4],['5','10','12'],45],['F','0630',[2,3,3],R3.c,30],['F','3556',[2,2,3],['30 sec','40 sec','45 sec'],30]]},
  up2:{n:'Shoulders, Arms & Back',f:'A second upper day on different machines',it:[
   ['W','2192',1,'5 min',0],['W','3094',1,'40 sec',30],
   ['M','1299',[2,3,4],R3.b,75],['M',['1350','0606','0606'],[2,3,4],R3.b,[75,75,90]],['M','1454',[2,3,3],R3.b,75],
@@ -545,14 +545,14 @@ TRACK.home={t:IC_HOME+' Home Workout',lv:['Beginner','Intermediate','Advanced'],
 
 Object.assign(PD,{
  kA:{n:'Full Body · Kettlebell',f:'Deadlift or swing, squat, press, row and carry: the whole body with one kettlebell.',it:[
-  ['W','3905',1,'10 each way',0],['W','8331',1,'5 each way',0],['W','0534',1,'8',30],
+  ['W','3905',1,'10 each way',0],['W','8331',1,'5 each way',0],['W','4286',1,'10 each way',0],
   ['M',['3322','0549','0549'],[3,4,5],['10','15','20'],[60,60,45]],['M','0534',[3,3,4],['10','12','12'],75],
   ['M','0541',[3,3,4],'10 each',60],['M',['2934','2934','0540'],[2,3,3],['8 each','10 each','8 each'],60],
   ['M','1298',[2,3,3],'10 each',60],['M','2916',[2,3,3],['30 sec','40 sec','45 sec'],45],
   ['F',[null,'0550','0550'],[0,2,3],['','10','12'],60],
   ['C','4580',1,'8',0],['C','1511',1,'20',0],['C','0945',1,'20',0]]},
  kB:{n:'Lower Body & Core · Kettlebell',f:'Squats, hip hinges and lunges for legs and glutes, then core.',it:[
-  ['W','4420',1,'1 min',0],['W','4286',1,'10 each way',0],['W','0534',1,'8',30],
+  ['W','4420',1,'1 min',0],['W','4286',1,'10 each way',0],['W','2471',1,'10',30],
   ['M',['0534','0534','0533'],[3,4,4],['10','12','10'],75],['M',['4861','4861','4523'],[3,3,3],['10','12','8 each'],75],
   ['M','5070',[2,3,3],['8 each','10 each','12 each'],60],['M','4400',[0,3,3],['','10 each','12 each'],60],
   ['M','4133',[2,2,3],'8 each',60],['M','4393',[2,3,3],['10 each','12 each','15 each'],30],['M',['2899','5879','5879'],[2,2,3],['15 sec','20 sec','30 sec'],30],
@@ -565,7 +565,7 @@ Object.assign(PD,{
   ['M','5857',[2,2,3],'12',45],['M','5860',[2,2,3],'12',45],['M','3323',[1,2,3],'3 each',60],
   ['C','7553',1,'20',0],['C','0643',1,'20',0],['C','0945',1,'20',0]]},
  kD:{n:'Conditioning · Kettlebell',f:'Kettlebell circuits for heart, lungs and fat loss. Work hard, then rest.',it:[
-  ['W','4420',1,'1 min',0],['W','3094',1,'30 sec',20],['W','0534',1,'8',30],
+  ['W','4420',1,'1 min',0],['W','3094',1,'30 sec',20],['W','4286',1,'10 each way',0],
   ['M','0549',[3,4,5],['20 sec','30 sec','40 sec'],[40,30,20]],['M','0534',[2,3,4],['30 sec','30 sec','40 sec'],[40,30,20]],
   ['M',['3322','0552','4532'],[2,3,4],['30 sec','30 sec','20 sec each'],[40,30,20]],['M','0550',[0,3,4],['','30 sec','40 sec'],[0,30,20]],
   ['M','0630',[2,3,3],['20 sec','30 sec','40 sec'],[40,30,20]],['M','0532',[2,3,3],'30 sec',30],['M','5099',[2,2,3],['30 sec each','40 sec each','45 sec each'],45],
@@ -1098,7 +1098,7 @@ async function getJSON(url,onp){const r=await fetch(url);const reader=r.body?.ge
     const [b,ex]=await Promise.all([getJSON('body.json'),getJSON('exercises.json',g=>{$('#pg').style.width=Math.min(100,g/32e4)+'%';$('#pgt').textContent=`${Math.round(g/1024).toLocaleString()} KB`})]);
     BODY=b;EX=ex;for(const e of EX){e.P=regs([e.t]);e.k=(e.n+' '+e.t+' '+e.b+' '+e.q).toLowerCase();EXI[e.i]=e}
   }catch(err){$('#app').innerHTML='<div class="card"><h2>Couldn’t load the exercise library</h2><p>Please reload the page.</p></div>';return}
-  renderTabs('home');try{applyJourney()}catch(e){}route();hideSplash();
+  renderTabs('home');try{if(S.settings.pv!==2){S.settings.pv=2;S.settings.jwk=null}applyJourney()}catch(e){}route();hideSplash();
   if(S.active&&location.hash!=='#workout')toast('You have a workout in progress');
   /* cloud sync */
   try{

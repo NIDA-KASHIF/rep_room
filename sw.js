@@ -1,5 +1,5 @@
 // Rep Room offline cache. Bump VERSION whenever you upload changed files.
-const VERSION = 'reproom-v16';
+const VERSION = 'reproom-v17';
 const FILES = ['./', './index.html', './exercises.json', './body.json', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
