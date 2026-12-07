@@ -1,7 +1,9 @@
 // Rep Room offline cache. Bump VERSION whenever you upload changed files.
-const VERSION = 'reproom-v17';
-const FILES = ['./', './index.html', './exercises.json', './body.json', './manifest.webmanifest',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
+const VERSION = 'reproom-v18';
+const FILES = ['./', './index.html', './exercises.json', './body.json', './manifest.webmanifest', './privacy.html',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png',
+  './fonts/barlow-condensed-latin-600-normal.woff2', './fonts/barlow-condensed-latin-700-normal.woff2',
+  './fonts/barlow-latin-400-normal.woff2', './fonts/barlow-latin-500-normal.woff2', './fonts/barlow-latin-600-normal.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
@@ -9,15 +11,18 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
-  const url = new URL(e.request.url);
-  if (e.request.method !== 'GET') return;
-  if (url.origin === location.origin) {
-    // app files: cache first, then network (and refresh the cache)
-    e.respondWith(caches.match(e.request, {ignoreSearch: true}).then(hit => {
-      const net = fetch(e.request).then(r => { if (r.ok) caches.open(VERSION).then(c => c.put(e.request, r.clone())); return r; }).catch(() => hit);
-      return hit || net;
-    }));
-  } else if (url.hostname.endsWith('fonts.googleapis.com') || url.hostname.endsWith('fonts.gstatic.com')) {
-    e.respondWith(caches.open(VERSION).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(r => { c.put(e.request, r.clone()); return r; }))));
-  }
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return; // leaderboard, YouTube, WhatsApp need the internet
+  e.respondWith((async () => {
+    const cache = await caches.open(VERSION);
+    const hit = await cache.match(req, {ignoreSearch: true}) ||
+      (req.mode === 'navigate' ? await cache.match('./index.html') || await cache.match('./') : undefined);
+    // refresh the cache in the background when online
+    const net = fetch(req).then(r => { if (r && r.ok) cache.put(req, r.clone()).catch(() => {}); return r; });
+    if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+    try { return await net; }
+    catch (err) { return new Response('Offline: this part needs the internet.', {status: 503, headers: {'Content-Type': 'text/plain'}}); }
+  })());
 });
