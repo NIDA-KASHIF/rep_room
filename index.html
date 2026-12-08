@@ -684,7 +684,7 @@ function keyDialog(after){
   <input type="text" id="gk" placeholder="Paste your Gemini API key" autocomplete="off" spellcheck="false" value="${esc(scanKey())}">
   <p class="small mute">Saved only on this phone. Photos are sent to Google only when you scan.</p>
   <div class="row"><button class="btn" data-close style="flex:1">Cancel</button><button class="btn pri" id="gks" style="flex:1">Save</button></div>`,()=>{
-    $('#gks').onclick=()=>{const v=$('#gk').value.trim();if(!/^[\w-]{20,}$/.test(v)){toast('That doesn’t look like a Gemini key');return}S.settings.gkey=v;save();closeDlg();toast('Scanner is on');after&&setTimeout(after,250)}})}
+    $('#gks').onclick=()=>{const v=$('#gk').value.replace(/\s+/g,'');if(!/^[\w.\-]{20,200}$/.test(v)){toast('That doesn’t look like a Gemini key');return}S.settings.gkey=v;save();closeDlg();toast('Scanner is on');after&&setTimeout(after,250)}})}
 function startScan(){
   if(window.top!==window){dialog(`<h3 style="margin-top:0">Scan a machine</h3><p class="small">The scanner works in the installed Rep Room app (or in Chrome / Safari), not inside this preview.</p><button class="btn wide" data-close>OK</button>`);return}
   if(!navigator.onLine){toast('The scanner needs the internet');return}
