@@ -1,5 +1,5 @@
 // Rep Room offline cache. Bump VERSION whenever you upload changed files.
-const VERSION = 'reproom-v18';
+const VERSION = 'reproom-v19';
 const FILES = ['./', './index.html', './exercises.json', './body.json', './manifest.webmanifest', './privacy.html',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png',
   './fonts/barlow-condensed-latin-600-normal.woff2', './fonts/barlow-condensed-latin-700-normal.woff2',
