@@ -671,7 +671,7 @@ function vGym(){
   $('#gAll').onclick=()=>{GYM.forEach(([,ms])=>ms.forEach(([m])=>GOPEN.add(m)));vGym()};
 }
 /* ---------- machine scanner (photo → Gemini → exercises) ---------- */
-const SCAN_MODEL='gemini-2.5-flash';
+const SCAN_MODELS=['gemini-3.5-flash','gemini-3.6-flash','gemini-3.7-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-2.5-flash'];
 function scanKey(){return (S.settings.gkey||'').trim()}
 function scanShrink(file,max=900){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.8))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
 function gymMachines(){const out=[];GYM.forEach(([sec,ms])=>ms.forEach(([m,ids])=>out.push({sec,m,ids})));return out}
@@ -709,18 +709,26 @@ Reply with JSON only, in this shape:
  "tip": "one short sentence on setting it up safely",
  "confidence": "high" | "medium" | "low"}`;
   try{
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${SCAN_MODEL}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':scanKey()},
-      body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:img.split(',')[1]}}]}],generationConfig:{responseMimeType:'application/json',temperature:.2}})});
-    const j=await r.json().catch(()=>({}));
-    if(!r.ok){const m=j?.error?.message||'';if(r.status===400&&/API key/i.test(m)||r.status===403){closeDlg();toast('Your Gemini key was not accepted');keyDialog(()=>runScan(file));return}
-      if(r.status===429){showScanError(img,'The free Gemini limit is used up for now. Try again in a minute.');return}
-      showScanError(img,'Could not check the photo right now. Please try again.');return}
+    const body=JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:img.split(',')[1]}}]}],generationConfig:{responseMimeType:'application/json',temperature:.2}});
+    const order=[...new Set([S.settings.gmodel,...SCAN_MODELS].filter(Boolean))];
+    let j=null,last='',keyBad=false,limit=false;
+    for(const m of order){
+      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':scanKey()},body});
+      const d=await r.json().catch(()=>({}));
+      if(r.ok){j=d;if(S.settings.gmodel!==m){S.settings.gmodel=m;save()}break}
+      last=`${r.status} ${d?.error?.status||''} ${(d?.error?.message||'').slice(0,140)}`.trim();
+      if(r.status===429){limit=true;continue}
+      if((r.status===401||r.status===400)&&/api key not valid|API_KEY_INVALID|invalid authentication|UNAUTHENTICATED/i.test(last)&&!/not found|not supported|model/i.test(last)){keyBad=true;break}
+    }
+    if(!j){
+      if(keyBad){closeDlg();toast('Your Gemini key was not accepted');keyDialog(()=>runScan(file));return}
+      showScanError(img,(limit?'The free Gemini limit is used up for now. Try again in a minute.':'Could not check the photo right now. Please try again.')+(last?`\n(${last})`:''));return}
     const txt=j?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';
     let res;try{res=JSON.parse(txt.replace(/^```json|```$/g,'').trim())}catch(e){showScanError(img,'Could not understand the answer. Please try another photo.');return}
     showScan(img,res,list);
   }catch(e){showScanError(img,navigator.onLine?'Could not reach Gemini. Please try again.':'You’re offline. The scanner needs the internet.')}
 }
-function showScanError(img,msg){dialog(`<div style="text-align:center"><img src="${img}" style="max-width:100%;max-height:200px;border-radius:14px"><p style="margin-top:12px">${esc(msg)}</p></div><div class="row"><button class="btn" data-close style="flex:1">Close</button><button class="btn pri" id="scAgain" style="flex:1">Try again</button></div>`,()=>{$('#scAgain').onclick=startScan})}
+function showScanError(img,msg){dialog(`<div style="text-align:center"><img src="${img}" style="max-width:100%;max-height:200px;border-radius:14px"><p style="margin-top:12px;white-space:pre-line">${esc(msg)}</p></div><div class="row"><button class="btn" data-close style="flex:1">Close</button><button class="btn pri" id="scAgain" style="flex:1">Try again</button></div>`,()=>{$('#scAgain').onclick=startScan})}
 function exList(ids){return ids.map(i=>EXI[i]).filter(Boolean).map(e=>`<button class="item" data-sx="${e.i}"><span class="mini">${miniMap(e)}</span><span><span class="t">${esc(e.n)}</span><br><span class="small mute">${esc(cap(e.t))}${VID[e.i]?' · ▶ video':''}</span></span><span class="tag">${esc(e.c)}</span></button>`).join('')}
 function searchEx(words){
   const ws=(words||[]).map(w=>String(w).toLowerCase().trim()).filter(w=>w.length>2).slice(0,5);if(!ws.length)return[];
