@@ -30,6 +30,12 @@ Built for me and my gym friends at Power Fitness Gym. Every machine at the gym h
 
 ---
 
+## Machine scanner 📷
+
+On **My Gym**, tap **Scan** and take a photo of any machine. Rep Room recognises it with Google's Gemini AI and shows the exercises you can do on it, plus a setup tip. If it picks the wrong machine, tap **Wrong machine?** and choose it from the list.
+
+Each person adds their own free Gemini API key once (from aistudio.google.com/apikey). The key is saved only on their phone, and the photo is sent to Google only when they scan. The scanner needs the internet.
+
 ## Friends leaderboard (Google Sheet)
 
 The Friends tab shows a weekly leaderboard for your gym group. The data lives in a Google Sheet you own, run by a small Google Apps Script ([`server/leaderboard.gs`](server/leaderboard.gs)). Only each person's name and weekly totals are shared; plans and history stay on their phones.
