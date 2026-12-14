@@ -30,6 +30,12 @@ Built for me and my gym friends at Power Fitness Gym. Every machine at the gym h
 
 ---
 
+## V-Taper program
+A 12-week gym plan for a wide back, broad shoulders and a narrow waist: lat pulldowns, pull-ups, straight-arm pulldowns, lateral raises (2–3 times a week), rear delts and core. Beginner (3 days), Intermediate (4 days) and Advanced (5 days), with a shoulder-to-waist ratio check.
+
+## Desi High-Protein Diet
+Open it from Home. It uses your calorie calculator result to show your daily protein target, a full day of Pakistani home food sized to your calories (with or without meat), a list of desi protein foods, and a tracker to tick off today's protein.
+
 ## Machine scanner 📷
 
 On **My Gym**, tap **Scan** and take a photo of any machine. Rep Room recognises it with Google's Gemini AI and shows the exercises you can do on it, plus a setup tip. If it picks the wrong machine, tap **Wrong machine?** and choose it from the list.
