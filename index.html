@@ -64,6 +64,11 @@ nav.tabs svg{width:24px;height:24px}
 .body2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}
 .body2 figure{margin:0;text-align:center}
 .body2 figcaption{font-size:13px;color:var(--mute)}
+@keyframes mpulse{0%,100%{transform:scale(1);filter:brightness(1)}45%{transform:scale(1.07);filter:brightness(1.22) drop-shadow(0 0 3px var(--red))}}
+@keyframes mpulse2{0%,100%{transform:scale(1);opacity:.75}45%{transform:scale(1.04);opacity:1}}
+.body2 .bm path.p1{transform-box:fill-box;transform-origin:center;animation:mpulse 1.8s ease-in-out infinite}
+.body2 .bm path.p2{transform-box:fill-box;transform-origin:center;animation:mpulse2 1.8s ease-in-out .3s infinite}
+@media (prefers-reduced-motion:reduce){.body2 .bm path.p1,.body2 .bm path.p2{animation:none}}
 svg.bm{width:100%;height:auto;display:block}
 svg.bm path{stroke:light-dark(#fff,#17181a);stroke-width:2;transition:fill .25s}
 svg.bm .m{fill:var(--muscle)}svg.bm .s{fill:var(--skin)}
