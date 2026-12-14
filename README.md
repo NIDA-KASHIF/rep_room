@@ -30,6 +30,9 @@ Built for me and my gym friends at Power Fitness Gym. Every machine at the gym h
 
 ---
 
+## Animated exercises
+Every exercise page has a "How it moves" animation: a figure doing the movement with the right equipment, the main muscle in red and helper muscles in yellow. The workout screen shows a small animation next to each exercise.
+
 ## V-Taper program
 A 12-week gym plan for a wide back, broad shoulders and a narrow waist: lat pulldowns, pull-ups, straight-arm pulldowns, lateral raises (2–3 times a week), rear delts and core. Beginner (3 days), Intermediate (4 days) and Advanced (5 days), with a shoulder-to-waist ratio check.
 
