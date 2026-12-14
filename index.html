@@ -964,205 +964,6 @@ function addPicked(id){
 }
 
 /* ---------- exercise detail ---------- */
-/* ---------- animated exercise figure ---------- */
-const AL={T:44,UA:26,FA:24,TH:36,SH:36,FT:12,N:9,HR:8};
-const ST={T:180,UA:0,FA:0,TH:0,SH:0,FT:90};
-const P_=o=>Object.assign({},ST,o);
-const SEAT={seat:1},BENCH={bench:1};
-const PAT={
- squat:{m:'feet',k:[P_({UA:80,FA:80}),P_({T:140,TH:90,SH:-28,UA:80,FA:80})]},
- jumpsquat:{m:'feet',d:.7,k:[P_({UA:-20,FA:-10}),P_({T:140,TH:90,SH:-28,UA:60,FA:60}),P_({UA:-25,FA:-15,FT:20,dy:16}),P_({T:140,TH:90,SH:-28,UA:60,FA:60})],loop:1},
- lunge:{m:'feet',k:[P_({}),P_({T:178,TH:85,SH:-5,TH2:-25,SH2:-92,FT2:10})]},
- pushup:{m:'prone',k:[P_({T:109,TH:-71,SH:-71,FT:0,UA:0,FA:0}),P_({T:92.5,TH:-87.5,SH:-87.5,FT:0,UA:-95,FA:30})]},
- plank:{m:'prone',hold:1,d:1.6,k:[P_({T:96.4,TH:-83.6,SH:-83.6,FT:0,UA:0,FA:90}),P_({T:98,TH:-82.2,SH:-82.2,FT:0,UA:0,FA:90})]},
- climber:{m:'prone',d:.45,k:[P_({T:109,TH:30,SH:-50,TH2:-71,SH2:-71,FT:0,FT2:0}),P_({T:109,TH:-71,SH:-71,TH2:30,SH2:-50,FT:0,FT2:0})]},
- birddog:{m:'prone',d:1.2,k:[P_({T:108,TH:0,SH:-90,FT:-90}),P_({T:108,TH:0,SH:-90,FT:-90,UA:95,FA:95,TH2:-88,SH2:-90,FT2:-150})]},
- bench:{m:'hip',at:[112,40],...BENCH,k:[P_({T:-90,TH:80,SH:0,UA:178,FA:180}),P_({T:-90,TH:80,SH:0,UA:12,FA:172})]},
- fly:{m:'hip',at:[112,40],...BENCH,k:[P_({T:-90,TH:80,SH:0,UA:178,FA:178}),P_({T:-90,TH:80,SH:0,UA:20,FA:45})]},
- skull:{m:'hip',at:[112,40],...BENCH,k:[P_({T:-90,TH:80,SH:0,UA:170,FA:180}),P_({T:-90,TH:80,SH:0,UA:170,FA:255})]},
- chestpress:{m:'hip',at:[80,52],...SEAT,k:[P_({T:184,TH:90,SH:0,UA:-80,FA:95}),P_({T:184,TH:90,SH:0,UA:88,FA:90})]},
- mfly:{m:'hip',at:[80,52],...SEAT,k:[P_({T:184,TH:90,SH:0,UA:-40,FA:60,al:.55}),P_({T:184,TH:90,SH:0,UA:88,FA:90})]},
- ohp:{m:'feet',k:[P_({UA:25,FA:175}),P_({UA:178,FA:180})]},
- ohps:{m:'hip',at:[90,52],...SEAT,k:[P_({TH:90,SH:0,UA:25,FA:175}),P_({TH:90,SH:0,UA:178,FA:180})]},
- squatpress:{m:'feet',k:[P_({UA:25,FA:175}),P_({T:140,TH:90,SH:-28,UA:25,FA:175}),P_({UA:178,FA:180})],loop:1},
- raise:{m:'feet',k:[P_({UA:5,FA:10}),P_({UA:90,FA:95})]},
- uprow:{m:'feet',k:[P_({UA:5,FA:5}),P_({UA:-100,FA:70})]},
- revfly:{m:'feet',k:[P_({T:110,TH:18,SH:-5}),P_({T:110,TH:18,SH:-5,UA:-75,FA:-70})]},
- facepull:{m:'feet',cab:'front',k:[P_({T:175,UA:95,FA:95}),P_({T:175,UA:118,FA:170})]},
- bentrow:{m:'feet',k:[P_({T:115,TH:18,SH:-5,UA:5,FA:5}),P_({T:115,TH:18,SH:-5,UA:-55,FA:15})]},
- seatrow:{m:'hip',at:[70,40],...SEAT,cab:'front',k:[P_({T:165,TH:82,SH:90,UA:85,FA:88}),P_({T:184,TH:82,SH:90,UA:-50,FA:80})]},
- pulldown:{m:'hip',at:[92,60],...SEAT,cab:'hi',k:[P_({T:184,TH:90,SH:0,UA:165,FA:170}),P_({T:188,TH:90,SH:0,UA:18,FA:160})]},
- straightpull:{m:'feet',cab:'hi',k:[P_({T:165,UA:150,FA:155}),P_({T:165,UA:8,FA:12})]},
- pullup:{m:'hands',at:[110,172],bar:1,k:[P_({UA:176,FA:180,TH:8,SH:-40}),P_({UA:28,FA:168,TH:8,SH:-40})]},
- dip:{m:'hands',at:[105,92],bars:1,k:[P_({TH:8,SH:-60}),P_({T:165,UA:-70,FA:10,TH:20,SH:-50})]},
- curl:{m:'feet',k:[P_({UA:0,FA:5}),P_({UA:8,FA:155})]},
- pushdown:{m:'feet',cab:'hi',k:[P_({T:172,UA:0,FA:110}),P_({T:172,UA:0,FA:2})]},
- ohext:{m:'feet',k:[P_({UA:170,FA:-20}),P_({UA:170,FA:-185})]},
- kickback:{m:'feet',k:[P_({T:110,TH:18,SH:-5,UA:-80,FA:0}),P_({T:110,TH:18,SH:-5,UA:-80,FA:-80})]},
- legext:{m:'hip',at:[85,55],...SEAT,k:[P_({T:184,TH:90,SH:5,UA:20,FA:60}),P_({T:184,TH:90,SH:88,UA:20,FA:60})]},
- legcurl:{m:'hip',at:[90,46],...BENCH,k:[P_({T:90,TH:-90,SH:-90,FT:-180,UA:30,FA:60}),P_({T:90,TH:-90,SH:-175,FT:-265,UA:30,FA:60})]},
- slegcurl:{m:'hip',at:[85,55],...SEAT,k:[P_({T:184,TH:90,SH:88,UA:20,FA:60}),P_({T:184,TH:90,SH:5,UA:20,FA:60})]},
- legpress:{m:'hip',at:[55,48],sled:1,k:[P_({T:-140,TH:140,SH:55,FT:145,UA:30,FA:60}),P_({T:-140,TH:115,SH:115,FT:205,UA:30,FA:60})]},
- calf:{m:'feet',k:[P_({}),P_({FT:42})]},
- hinge:{m:'feet',k:[P_({}),P_({T:100,TH:20,SH:-8})]},
- swing:{m:'feet',d:.75,k:[P_({T:105,TH:22,SH:-8,UA:-25,FA:-20}),P_({UA:92,FA:92})]},
- bridge:{m:'feet',flr:1,k:[P_({T:-118,TH:50,SH:-5,UA:60,FA:60}),P_({T:-95,TH:95,SH:0,UA:60,FA:60})]},
- crunch:{m:'hip',at:[105,8],k:[P_({T:-88,TH:135,SH:45,UA:100,FA:100}),P_({T:-125,TH:135,SH:45,UA:110,FA:110})]},
- situp:{m:'hip',at:[105,8],k:[P_({T:-88,TH:135,SH:45,UA:100,FA:100}),P_({T:-165,TH:135,SH:45,UA:120,FA:120})]},
- legraise:{m:'hip',at:[105,8],k:[P_({T:-90,TH:86,SH:86,FT:176,UA:-88,FA:-88}),P_({T:-90,TH:170,SH:170,FT:260,UA:-88,FA:-88})]},
- hangraise:{m:'hands',at:[110,172],bar:1,k:[P_({UA:178,FA:180}),P_({UA:178,FA:180,TH:95,SH:95,FT:180})]},
- revcrunch:{m:'hip',at:[105,8],k:[P_({T:-90,TH:120,SH:60,UA:-88,FA:-88}),P_({T:-90,TH:175,SH:95,UA:-88,FA:-88})]},
- deadbug:{m:'hip',at:[105,8],k:[P_({T:-90,TH:180,SH:90,FT:180,UA:178,FA:178}),P_({T:-90,TH:180,SH:90,FT:180,UA:-95,FA:-95,TH2:95,SH2:95,FT2:180})]},
- twist:{m:'hip',at:[100,8],k:[P_({T:-150,TH:130,SH:70,UA:75,FA:75}),P_({T:-150,TH:130,SH:70,UA:75,FA:75,al:.35})]},
- walk:{m:'gmin',at:[100,0],d:.55,tread:1,k:[P_({TH:25,SH:5,TH2:-20,SH2:-35,UA:-25,FA:-10,UA2:25,FA2:50}),P_({TH2:25,SH2:5,TH:-20,SH:-35,UA2:-25,FA2:-10,UA:25,FA:50})]},
- run:{m:'gmin',at:[100,0],d:.38,tread:1,k:[P_({T:170,TH:45,SH:-20,TH2:-30,SH2:-110,UA:-40,FA:60,UA2:40,FA2:120}),P_({T:170,TH2:45,SH2:-20,TH:-30,SH:-110,UA2:-40,FA2:60,UA:40,FA:120})]},
- bike:{m:'hip',at:[85,78],bike:1,d:.5,k:[P_({T:140,UA:70,FA:85,TH:55,SH:-15,TH2:95,SH2:40}),P_({T:140,UA:70,FA:85,TH2:55,SH2:-15,TH:95,SH:40})]},
- rower:{m:'ankle',at:[160,22],rail:1,d:1,k:[P_({T:145,TH:130,SH:20,FT:160,UA:88,FA:88}),P_({T:200,TH:92,SH:92,FT:180,UA:-50,FA:80})]},
- jacks:{m:'feet',d:.45,k:[P_({}),P_({UA:178,FA:180,TH:8,TH2:-8,dy:6})]},
- rope:{m:'feet',d:.3,k:[P_({UA:15,FA:60,UA2:15,FA2:60,FT:60}),P_({UA:15,FA:60,UA2:15,FA2:60,FT:25,dy:7})]},
- burpee:{m:'feet',hands:1,at:[60,0],d:.6,loop:1,k:[P_({}),P_({T:120,TH:120,SH:-40,UA:60,FA:20}),P_({T:109,TH:109,SH:109,FT:180,UA:95,FA:95}),P_({T:120,TH:120,SH:-40,UA:60,FA:20}),P_({UA:178,FA:180,FT:30,dy:14})]},
- circles:{m:'feet',d:.45,lin:1,loop:1,k:[0,90,180,270,360].map(a=>P_({UA:a,FA:a,UA2:a,FA2:a}))},
- shrug:{m:'feet',k:[P_({}),P_({sh:6})]},
- stretch:{m:'feet',d:1.6,k:[P_({}),P_({T:176,UA:176,FA:178})]},
- fold:{m:'feet',d:1.6,k:[P_({}),P_({T:70,UA:-10,FA:-10})]},
- kick:{m:'feet',anc:2,k:[P_({}),P_({TH:-38,SH:-10})]},
- step:{m:'feet',box:1,k:[P_({TH:70,SH:-10}),P_({TH:5,SH:0,TH2:-10,SH2:-40})]}};
-function patOf(ex){
-  const n=ex.n.toLowerCase(),q=ex.q,b=ex.b,has=r=>r.test(n);
-  if(has(/burpee/))return'burpee';if(has(/jumping jack|star jump/))return'jacks';if(has(/jump rope|skip/)||q==='rope'&&!has(/climb|wave|slam/))return'rope';
-  if(has(/mountain climber/))return'climber';if(has(/arm circle/))return'circles';
-  if(has(/stationary bike|cycl|bike/))return'bike';if(has(/rowing|ergometer|skierg/)&&!has(/row\b(?!ing)/))return'rower';
-  if(has(/lunge|split squat|bulgarian/))return'lunge';if(has(/push[- ]?ups?|press[- ]?ups?/))return'pushup';
-  if(has(/\brun(ning|s)?\b|sprint|\bjog|high knee/))return'run';if(has(/\bwalk(ing)?\b|march|treadmill|elliptical|stair|stepmill|stepper/)&&!has(/plank|walkout|inchworm/))return'walk';
-  if(has(/plank/))return has(/jack|climb|tap|walk/)?'climber':'plank';if(has(/dead bug/))return'deadbug';if(has(/bird dog/))return'birddog';
-  if(has(/hip thrust|bridge|glute raise/))return'bridge';
-  if(has(/pull[- ]?ups?|chin[- ]?ups?|muscle[- ]?ups?|dead hang/))return'pullup';
-  if(has(/straight[ -]arm/))return'straightpull';if(has(/pulldown|pull down|pull-down/))return'pulldown';
-  if(has(/pullover/))return'fly';
-  if(has(/\bdips?\b/))return'dip';
-  if(has(/thruster|squat to press|squat press/))return'squatpress';
-  if(has(/face pull/))return'facepull';if(has(/rear delt|reverse fly|rear lateral|rear fly/))return'revfly';
-  if(has(/fly|flye|pec deck|crossover|cross over/))return has(/lying|bench|incline|decline/)?'fly':'mfly';
-  if(has(/bench press|floor press|chest press|incline press|decline press|close grip press/))return has(/lever|machine|seated|cable|band|standing/)&&!has(/bench/)?'chestpress':'bench';
-  if(has(/skull|lying triceps|lying extension|french press/))return'skull';
-  if(has(/pushdown|push down|push-down/))return'pushdown';if(has(/kickback|kick back/)&&b==='upper arms')return'kickback';
-  if(has(/overhead (triceps|tricep|extension)|triceps extension|tricep extension/))return'ohext';
-  if(has(/shoulder press|overhead press|military|push press|arnold|press overhead|jerk|landmine press/))return has(/seated|lever|machine/)?'ohps':'ohp';
-  if(has(/upright row/))return'uprow';if(has(/face pull/))return'facepull';if(has(/rear delt|reverse fly|rear lateral/))return'revfly';
-  if(has(/lateral raise|side raise|front raise|y raise|\braise\b/)&&(b==='shoulders'))return'raise';
-  if(has(/\brow\b|\brows\b/))return has(/seated|lever|machine|cable/)&&!has(/bent|one arm|single arm|standing/)?'seatrow':'bentrow';
-  if(has(/shrug/))return'shrug';
-  if(has(/leg curl|hamstring curl|nordic/))return has(/seated/)?'slegcurl':'legcurl';
-  if(has(/leg extension/))return'legext';if(has(/curl/))return'curl';
-  if(has(/leg press|sled/))return'legpress';if(has(/calf|heel raise|toe raise/))return'calf';
-  if(has(/jump squat|squat jump|box jump|tuck jump|\bjump\b|\bhops?\b/))return'jumpsquat';
-  if(has(/lunge|split squat|bulgarian/))return'lunge';if(has(/step-?up|step up/))return'step';
-  if(has(/squat|sit-to-stand|wall sit|goblet/))return'squat';
-  if(has(/swing/))return'swing';if(has(/deadlift|good morning|romanian|hinge|hyperextension|back extension|pull through/))return'hinge';
-  if(has(/hanging (leg|knee)|captain/))return'hangraise';
-  if(has(/reverse crunch/))return'revcrunch';if(has(/leg raise|knee raise|flutter|scissor|leg lift/))return'legraise';
-  if(has(/sit[- ]?ups?|v-up|jackknife|toe touch|roll up/))return'situp';if(has(/crunch/))return'crunch';
-  if(has(/twist|woodchop|wood chop|rotation/))return'twist';
-  if(has(/abduct|adduct|kick|donkey|fire hydrant|clamshell|side leg/))return'kick';
-  if(has(/stretch|yoga|pose|mobility|foam|roll|massage|cat cow|child/))return has(/hamstring|toe|forward|fold/)?'fold':'stretch';
-  return{chest:q==='body weight'?'pushup':'bench',back:'bentrow',shoulders:'ohp','upper arms':'curl','lower arms':'curl','upper legs':'squat','lower legs':'calf',waist:'crunch',cardio:'walk','full body':'burpee',neck:'stretch'}[b]||'stretch';
-}
-const PATN={squat:'Squat',jumpsquat:'Jump squat',lunge:'Lunge',pushup:'Push-up',plank:'Plank hold',climber:'Mountain climber',birddog:'Bird dog',bench:'Bench press',fly:'Fly',skull:'Lying triceps extension',chestpress:'Seated chest press',mfly:'Chest fly',ohp:'Overhead press',ohps:'Seated shoulder press',squatpress:'Squat and press',raise:'Raise',uprow:'Upright row',revfly:'Rear delt fly',facepull:'Face pull',bentrow:'Bent-over row',seatrow:'Seated row',pulldown:'Pulldown',straightpull:'Straight-arm pulldown',pullup:'Pull-up',dip:'Dip',curl:'Curl',pushdown:'Triceps pushdown',ohext:'Overhead triceps extension',kickback:'Triceps kickback',legext:'Leg extension',legcurl:'Lying leg curl',slegcurl:'Seated leg curl',legpress:'Leg press',calf:'Calf raise',hinge:'Hip hinge',swing:'Swing',bridge:'Hip thrust / bridge',crunch:'Crunch',situp:'Sit-up',legraise:'Leg raise',hangraise:'Hanging leg raise',revcrunch:'Reverse crunch',deadbug:'Dead bug',twist:'Twist',walk:'Walk',run:'Run',bike:'Cycling',rower:'Rowing',jacks:'Jumping jacks',rope:'Jump rope',burpee:'Burpee',circles:'Arm circles',shrug:'Shrug',stretch:'Stretch',fold:'Forward fold',kick:'Leg raise / kick',step:'Step-up'};
-const MREG={pectorals:'chest',lats:'back','upper back':'back',traps:'trap','levator scapulae':'trap','front delts':'delt','side delts':'delt','rear delts':'delt',biceps:'bic',triceps:'tri',forearms:'fore',abs:'abs',obliques:'abs','serratus anterior':'abs',spine:'low',quads:'quad',hamstrings:'ham',glutes:'glute',calves:'calf',shins:'shin',abductors:'thigh',adductors:'thigh','hip flexors':'quad','cardiovascular system':'heart'};
-const dir=a=>{const r=a*Math.PI/180;return[Math.sin(r),-Math.cos(r)]};
-const add=(p,a,l)=>{const d=dir(a);return[p[0]+d[0]*l,p[1]+d[1]*l]};
-function poseAt(pat,t){
-  const K=pat.k,d=(pat.d||1.1)*1000;let seq=K;if(!pat.loop&&K.length===2)seq=[K[0],K[1]];
-  const n=pat.loop?seq.length:2*(seq.length-1)||1;let u=(t/d)%n,i=Math.floor(u),f=u-i;
-  let a,b;if(pat.loop){a=seq[i];b=seq[(i+1)%seq.length]}else{const idx=i<seq.length-1?i:2*(seq.length-1)-i;const nx=i<seq.length-1?idx+1:idx-1;a=seq[idx];b=seq[nx]}
-  if(pat.hold&&false)f=0;const e=pat.lin?f:f*f*(3-2*f);const o={};
-  const keys=new Set([...Object.keys(a),...Object.keys(b)]);
-  for(const k of keys){const va=a[k]??(k.endsWith('2')?(a[k.slice(0,-1)]??ST[k.slice(0,-1)]):(k==='dy'||k==='sh'?0:k==='al'?1:ST[k])),vb=b[k]??(k.endsWith('2')?(b[k.slice(0,-1)]??ST[k.slice(0,-1)]):(k==='dy'||k==='sh'?0:k==='al'?1:ST[k]));o[k]=va+(vb-va)*e}
-  for(const k of['UA','FA','TH','SH','FT'])if(o[k+'2']==null)o[k+'2']=o[k];
-  return o;
-}
-function skel(pat,p){
-  const H=[0,0],al=p.al??1,Sh=add(H,p.T,AL.T+(p.sh||0)),Hd=add(Sh,p.T,AL.N+AL.HR*.6);
-  const arm=(u,f)=>{const E=add(Sh,u,AL.UA*al);return[E,add(E,f,AL.FA*al)]};
-  const leg=(th,sh,ft)=>{const K=add(H,th,AL.TH),A=add(K,sh,AL.SH);return[K,A,add(A,ft,AL.FT),add(A,ft+180,3)]};
-  const s={H,Sh,Hd,a1:arm(p.UA,p.FA),a2:arm(p.UA2,p.FA2),l1:leg(p.TH,p.SH,p.FT),l2:leg(p.TH2,p.SH2,p.FT2)};
-  let dx=0,dy=0;const pts=s=>[s.l1[1],s.l1[2],s.l1[3],s.l2[1],s.l2[2],s.l2[3]];
-  if(pat.m==='feet'){const ank=pat.anc===2?s.l2[1]:s.l1[1];const ax=(pat.at||[100,0])[0];const mins=[...pts(s),...(pat.hands?[s.a1[1],s.a2[1]]:[]),...(pat.flr?[s.Sh,s.Hd]:[])].map(q=>q[1]);dx=ax-ank[0];dy=-Math.min(...mins)+(p.dy||0)}
-  else if(pat.m==='prone'){const mins=[...pts(s),s.a1[1],s.a2[1],s.a1[0],s.l1[0],s.l2[0]].map(q=>q[1]);dx=40-s.l1[2][0];dy=-Math.min(...mins)}
-  else if(pat.m==='gmin'){dx=pat.at[0];dy=-Math.min(...pts(s).map(q=>q[1]))}
-  else if(pat.m==='hands'){dx=pat.at[0]-s.a1[1][0];dy=pat.at[1]-s.a1[1][1]}
-  else if(pat.m==='ankle'){dx=pat.at[0]-s.l1[1][0];dy=pat.at[1]-s.l1[1][1]}
-  else{dx=pat.at[0];dy=pat.at[1]}
-  const mv=q=>[q[0]+dx,q[1]+dy];
-  return{H:mv(H),Sh:mv(Sh),Hd:mv(Hd),a1:s.a1.map(mv),a2:s.a2.map(mv),l1:s.l1.map(mv),l2:s.l2.map(mv)};
-}
-const GY=184,sx=q=>q[0].toFixed(1),sy=q=>(GY-q[1]).toFixed(1);
-const ln=(a,b)=>`M${sx(a)} ${sy(a)}L${sx(b)} ${sy(b)}`;
-const ARS=new Set();let ARF=0;
-function animSVG(ex,big){
-  const id='an'+Math.random().toString(36).slice(2,8);
-  return`<svg class="anim" viewBox="0 0 200 192" data-an="${esc(ex.i)}" id="${id}" role="img" aria-label="${esc(PATN[patOf(ex)]||'Exercise')} animation"${big?'':' style="width:100%;height:auto"'}></svg>`;
-}
-function animMount(root){
-  (root||document).querySelectorAll('svg.anim[data-an]:not([data-on])').forEach(svg=>{
-    const ex=EXI[svg.dataset.an];if(!ex)return;svg.dataset.on=1;const pat=PAT[patOf(ex)];
-    const hot=new Set([MREG[ex.t]].filter(Boolean)),warm=new Set((ex.s||[]).map(x=>MREG[x]).filter(x=>x&&!hot.has(x)).slice(0,3));
-    const q=ex.q,eq=/barbell|smith|trap bar|landmine/.test(q)?'bar':q==='dumbbell'?'db':q==='kettlebell'?'kb':/cable/.test(q)?'cab':/band/.test(q)?'band':/lever|sled|assisted/.test(q)?'mach':q==='medicine ball'||q==='stability ball'?'ball':q==='weight plate'?'plate':'';
-    let bg='<line x1="4" x2="196" y1="'+GY+'" y2="'+GY+'" stroke="var(--line)" stroke-width="2"/>';
-    if(pat.bench)bg+=`<rect x="${pat.at[0]-58}" y="${GY-pat.at[1]+4}" width="76" height="7" rx="3" fill="var(--line)"/><rect x="${pat.at[0]-24}" y="${GY-pat.at[1]+10}" width="5" height="${pat.at[1]-10}" fill="var(--line)"/>`;
-    if(pat.seat)bg+=`<rect x="${pat.at[0]-16}" y="${GY-pat.at[1]+4}" width="30" height="6" rx="3" fill="var(--line)"/><rect x="${pat.at[0]-3}" y="${GY-pat.at[1]+10}" width="5" height="${pat.at[1]-10}" fill="var(--line)"/><rect x="${pat.at[0]-19}" y="${GY-pat.at[1]-44}" width="5" height="48" rx="2" fill="var(--line)"/>`;
-    if(pat.bar)bg+=`<line x1="${pat.at[0]-30}" x2="${pat.at[0]+30}" y1="${GY-pat.at[1]}" y2="${GY-pat.at[1]}" stroke="var(--fg,#888)" stroke-width="3" stroke-linecap="round"/>`;
-    if(pat.bars)bg+=`<line x1="${pat.at[0]-22}" x2="${pat.at[0]+22}" y1="${GY-pat.at[1]+2}" y2="${GY-pat.at[1]+2}" stroke="var(--fg,#888)" stroke-width="3" stroke-linecap="round"/><line x1="${pat.at[0]+18}" x2="${pat.at[0]+18}" y1="${GY-pat.at[1]+2}" y2="${GY}" stroke="var(--line)" stroke-width="4"/>`;
-    if(pat.tread)bg+=`<rect x="40" y="${GY-5}" width="120" height="6" rx="3" fill="var(--line)"/>`;
-    if(pat.bike)bg+=`<path d="M${pat.at[0]-6} ${GY-pat.at[1]+4}L${pat.at[0]+10} ${GY-20}L${pat.at[0]+50} ${GY-95}M${pat.at[0]-18} ${GY}L${pat.at[0]+60} ${GY}" stroke="var(--line)" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="${pat.at[0]+14}" cy="${GY-36}" r="12" fill="none" stroke="var(--line)" stroke-width="3"/>`;
-    if(pat.rail)bg+=`<rect x="20" y="${GY-14}" width="160" height="5" rx="2" fill="var(--line)"/><rect x="${pat.at[0]+2}" y="${GY-pat.at[1]-14}" width="5" height="26" fill="var(--line)"/>`;
-    if(pat.box)bg+=`<rect x="108" y="${GY-26}" width="44" height="26" rx="3" fill="var(--line)"/>`;
-    svg.innerHTML=bg+`<g class="far" opacity=".5"><path data-p="a2"/><path data-p="l2"/></g><path data-p="tor"/><circle data-p="hd" r="${AL.HR}"/><g data-p="hl"></g><path data-p="l1"/><path data-p="a1"/><g data-p="pr"></g>`;
-    const P={};svg.querySelectorAll('[data-p]').forEach(e=>P[e.dataset.p]=e);
-    for(const k of['a2','l2','tor','l1','a1'])P[k].setAttribute('style',`fill:none;stroke:${k.endsWith('2')?'var(--muscle)':'var(--muscle)'};stroke-width:${k==='tor'?15:k[0]==='l'?11:8};stroke-linecap:round;stroke-linejoin:round`);
-    P.hd.setAttribute('style','fill:var(--muscle)');
-    if(pat.seat||pat.bench||pat.sled||pat.bar||pat.bars)svg.querySelectorAll('.far,[data-p="tor"],[data-p="l1"],[data-p="a1"]').forEach(e=>e.style.filter='brightness(.88)');
-    const f0=skel(pat,poseAt(pat,0)),anc=pat.cab==='hi'?[f0.a1[1][0]+(pat.m==='feet'?14:6),188]:pat.cab==='front'?[196,f0.a1[1][1]]:pat.cab==='lo'?[190,6]:eq==='cab'?[f0.a1[1][0]+30,188]:null;
-    ARS.add({svg,pat,P,hot,warm,eq,anc,t0:performance.now()-Math.random()*800});
-    if(!ARF)ARF=requestAnimationFrame(animTick);
-  });
-}
-const RM=matchMedia('(prefers-reduced-motion: reduce)');
-function animTick(now){
-  ARF=0;for(const A of ARS){if(!A.svg.isConnected){ARS.delete(A);continue}
-    const r=A.svg.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||!r.width)continue;
-    animDraw(A,RM.matches?A.pat.k.length>1?(A.pat.d||1.1)*500:0:now-A.t0)}
-  if(ARS.size)ARF=requestAnimationFrame(animTick);
-}
-function animDraw(A,t){
-  const p=poseAt(A.pat,t),s=skel(A.pat,p),P=A.P;
-  P.tor.setAttribute('d',ln(s.H,s.Sh));P.hd.setAttribute('cx',sx(s.Hd));P.hd.setAttribute('cy',sy(s.Hd));
-  P.a1.setAttribute('d',`M${sx(s.Sh)} ${sy(s.Sh)}L${sx(s.a1[0])} ${sy(s.a1[0])}L${sx(s.a1[1])} ${sy(s.a1[1])}`);
-  P.a2.setAttribute('d',`M${sx(s.Sh)} ${sy(s.Sh)}L${sx(s.a2[0])} ${sy(s.a2[0])}L${sx(s.a2[1])} ${sy(s.a2[1])}`);
-  const L=l=>`M${sx(s.H)} ${sy(s.H)}L${sx(l[0])} ${sy(l[0])}L${sx(l[1])} ${sy(l[1])}L${sx(l[2])} ${sy(l[2])}M${sx(l[1])} ${sy(l[1])}L${sx(l[3])} ${sy(l[3])}`;
-  P.l1.setAttribute('d',L(s.l1));P.l2.setAttribute('d',L(s.l2));
-  // muscle highlights: offset stroke along a segment, side +1 front / -1 back
-  const seg=(a,b,ang,side,f0=.12,f1=.88,off=3)=>{const n=dir(ang+side*90),pa=[a[0]+(b[0]-a[0])*f0+n[0]*off,a[1]+(b[1]-a[1])*f0+n[1]*off],pb=[a[0]+(b[0]-a[0])*f1+n[0]*off,a[1]+(b[1]-a[1])*f1+n[1]*off];return ln(pa,pb)};
-  const R={chest:()=>seg(s.H,s.Sh,p.T,-1,.55,.92,4),abs:()=>seg(s.H,s.Sh,p.T,-1,.12,.5,4),back:()=>seg(s.H,s.Sh,p.T,1,.4,.92,4),low:()=>seg(s.H,s.Sh,p.T,1,.08,.4,4),trap:()=>seg(s.H,s.Sh,p.T,1,.85,1.05,3),
-    delt:()=>ln(s.Sh,s.Sh),bic:()=>seg(s.Sh,s.a1[0],p.UA,1,.2,.85,2),tri:()=>seg(s.Sh,s.a1[0],p.UA,-1,.2,.85,2),fore:()=>seg(s.a1[0],s.a1[1],p.FA,0,.15,.8,0),
-    quad:()=>seg(s.H,s.l1[0],p.TH,1,.15,.85,3),ham:()=>seg(s.H,s.l1[0],p.TH,-1,.15,.85,3),thigh:()=>seg(s.H,s.l1[0],p.TH,0,.15,.85,0),glute:()=>seg(s.H,s.Sh,p.T,1,-.06,.1,4),
-    calf:()=>seg(s.l1[0],s.l1[1],p.SH,-1,.15,.6,3),shin:()=>seg(s.l1[0],s.l1[1],p.SH,1,.15,.8,2),heart:()=>''};
-  let h='';const draw=(set,c)=>set.forEach(k=>{if(!R[k])return;const d=R[k]();if(k==='heart'){const pulse=1+.18*Math.sin(t/180);h+=`<path d="M0 3C-6-3-3-8 0-5C3-8 6-3 0 3Z" transform="translate(${sx(s.Sh)} ${(+sy(s.Sh)+12).toFixed(1)}) scale(${(1.7*pulse).toFixed(2)}) rotate(${(p.T-180).toFixed(0)})" fill="${c}"/>`;return}
-    h+=k==='delt'?`<circle cx="${sx(s.Sh)}" cy="${sy(s.Sh)}" r="5.5" fill="${c}"/>`:`<path d="${d}" style="stroke:${c};stroke-width:${k==='fore'?5:/chest|abs|back|low|trap|glute/.test(k)?6:5};stroke-linecap:round;fill:none"/>`});
-  draw(A.warm,'var(--yel)');draw(A.hot,'var(--red)');P.hl.innerHTML=h;
-  // equipment
-  const hd=s.a1[1],h2=s.a2[1];let e='';const dark='var(--fg,#555)';
-  if(A.anc)e+=`<line x1="${sx(hd)}" y1="${sy(hd)}" x2="${A.anc[0]}" y2="${GY-A.anc[1]}" stroke="${dark}" stroke-width="1.2" opacity=".7"/><circle cx="${A.anc[0]}" cy="${GY-A.anc[1]}" r="4" fill="${dark}" opacity=".7"/>`;
-  else if(A.eq==='band')e+=`<path d="M${sx(hd)} ${sy(hd)}L${sx(s.l1[1])} ${sy(s.l1[1])}" stroke="var(--green)" stroke-width="2" opacity=".8"/>`;
-  if(A.eq==='bar'){const at=A.pat===PAT.squat||A.pat===PAT.lunge||A.pat===PAT.calf?add(s.Sh,p.T+180,0):hd;e+=`<circle cx="${sx(at)}" cy="${sy(at)}" r="11" fill="none" stroke="${dark}" stroke-width="3.5" opacity=".75"/><circle cx="${sx(at)}" cy="${sy(at)}" r="2" fill="${dark}"/>`}
-  else if(A.eq==='db')for(const q of[h2,hd])e+=`<rect x="${(+sx(q)-7).toFixed(1)}" y="${(+sy(q)-3.5).toFixed(1)}" width="14" height="7" rx="3" fill="${dark}" opacity="${q===hd?.85:.4}"/>`;
-  else if(A.eq==='kb')e+=`<circle cx="${sx(hd)}" cy="${(+sy(hd)+8).toFixed(1)}" r="7" fill="${dark}" opacity=".85"/><circle cx="${sx(hd)}" cy="${(+sy(hd)+2).toFixed(1)}" r="3.5" fill="none" stroke="${dark}" stroke-width="2"/>`;
-  else if(A.eq==='ball'||A.eq==='plate')e+=`<circle cx="${sx(hd)}" cy="${sy(hd)}" r="8" fill="${dark}" opacity=".6"/>`;
-  else if(A.eq==='mach'&&!A.pat.sled)e+=`<rect x="${(+sx(hd)-3).toFixed(1)}" y="${(+sy(hd)-6).toFixed(1)}" width="6" height="12" rx="2" fill="${dark}" opacity=".7"/>`;
-  if(A.pat.sled){const ft=s.l1[2],a=p.TH;const n=dir(a+90);e+=`<path d="M${(+sx(ft)+n[0]*16).toFixed(1)} ${(+sy(ft)-n[1]*16).toFixed(1)}L${(+sx(ft)-n[0]*16).toFixed(1)} ${(+sy(ft)+n[1]*16).toFixed(1)}" stroke="${dark}" stroke-width="5" stroke-linecap="round" opacity=".6"/><rect x="${A.pat.at[0]-26}" y="${GY-A.pat.at[1]-4}" width="34" height="8" rx="3" fill="var(--line)"/>`}
-  P.pr.innerHTML=e;
-}
-
 function openEx(id){
   const ex=EXI[id];if(!ex){location.hash='library';return}
   const w=weights(ex),P=regs([ex.t]),Sx=regs(ex.s).filter(r=>!P.includes(r));
@@ -1173,9 +974,6 @@ function openEx(id){
   <div class="wrap">
    <h1 style="text-transform:capitalize">${esc(ex.n)}</h1>
    <p class="row" style="margin:10px 0" id="exTags"><button class="tag r tb" data-k="mus" data-v="${esc(P[0]||'')}" data-q="${esc(ex.t)}">${esc(ex.t)} ›</button><button class="tag tb" data-k="bp" data-v="${esc(ex.b)}">${esc(ex.b)} ›</button><button class="tag b tb" data-k="eq" data-v="${esc(ex.q)}">${esc(ex.q)} ›</button><button class="tag tb" data-k="cat" data-v="${esc(ex.c)}">${esc(ex.c)} ›</button>${ex.h?'<span class="tag y">timed hold</span>':''}</p>${GYMOF[ex.i]?`<p class="small" style="margin:-2px 0 10px">📍 At Power Fitness: <a href="#gym" style="color:var(--red);font-weight:600">${GYMOF[ex.i].map(esc).join(', ')}</a></p>`:''}<p class="small mute" style="margin:-4px 0 10px">Tap a label to see more exercises like it.</p>
-   <div class="card animc"><div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="margin:0">How it moves</h3><span class="small mute">${esc(PATN[patOf(ex)]||'')}</span></div>
-    <div style="max-width:340px;margin:6px auto 0">${animSVG(ex)}</div>
-    <p class="small mute" style="margin:6px 0 0"><b style="color:var(--red)">Red</b> = main muscle, <b style="color:var(--yel)">yellow</b> = helpers. The animation shows the general movement. For exact form, follow the steps and the video.</p></div>
    <div class="split">
     <div class="card"><div id="exMap">${bodyPair(w)}</div>
      <div class="legend" style="margin-top:10px"><span style="--c:var(--red)">Main muscle</span><span style="--c:var(--yel)">Helping muscles</span><span style="--c:var(--muscle)">Not used much</span></div>
@@ -1199,7 +997,7 @@ function openEx(id){
     <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:end"><label class="small mute">${ex.h||ex.q==='body weight'?'Extra '+S.settings.unit:S.settings.unit}<input type="number" id="qw" inputmode="decimal" step="0.5" min="0" placeholder="0"></label><label class="small mute">${ex.h?'Seconds':'Reps'}<input type="number" id="qr" inputmode="numeric" min="0" placeholder="0"></label><button class="btn pri" id="qlog">Log set</button></div>
     <p></p><button class="btn wide" id="qstart">${S.active?'Add to my current workout':'Start a workout with this exercise'}</button><p></p>${b.e?`<p>Best set: <b>${b.w} ${S.settings.unit} × ${b.r}</b> · estimated one-rep max <b>${Math.round(b.e)} ${S.settings.unit}</b></p><table><thead><tr><th>Date</th><th>Sets</th><th class="n">Best</th></tr></thead><tbody>${hist.map(x=>{const e=x.entries.find(e=>e.id===id);const d=e.sets.filter(s=>s.done);return`<tr><td>${new Date(x.end).toLocaleDateString()}</td><td>${d.map(s=>`${num(s.w)}×${num(s.r)}`).join(', ')}</td><td class="n">${Math.round(Math.max(0,...d.map(s=>e1rm(num(s.w),num(s.r)))))}</td></tr>`}).join('')}</tbody></table>`:'<p class="mute small">No sets logged yet — your best set, estimated one-rep max and last 5 sessions will appear here after your first set.</p>'}</div>
   </div>`;
-  sh.classList.add('open');sh.scrollTop=0;animMount(sh);
+  sh.classList.add('open');sh.scrollTop=0;
   $('#back').onclick=()=>history.length>1?history.back():location.hash='library';
   $('#guideBtn').onclick=()=>guide(ex,0);
   $('#addPlan').onclick=()=>pickDay(id);
@@ -1329,14 +1127,13 @@ function vWork(){
     $('#ws')?.addEventListener('click',()=>startWorkout(todayIdx()));$('#we').onclick=()=>startWorkout(null);bindHist();return}
   const u=S.settings.unit;
   $('#app').innerHTML=`<div class="row"><div style="flex:1"><h1>${esc(A.name)}</h1><span class="mute" id="clk"></span></div><button class="btn pri" id="fin">Finish</button></div>${A.heart?'<p class="sug down">❤️ Heart-safe: talk test, breathe out as you push. Stop at once if chest, arm or jaw pain, dizziness or an irregular heartbeat. Emergency: 1122.</p>':''}${ramCfg().on&&ramCfg().light?'<p class="sug first">Ramadan: lighter session (1 fewer set, +30 s rest). Stop if you feel dizzy and drink as soon as you can.</p>':''}<p></p>
-  ${A.entries.map((e,ei)=>{const ex=EXI[e.id];if(!ex)return'';const pb=bestFor(e.id);return`<div class="card"><div class="row" style="flex-wrap:nowrap"><a href="#ex-${ex.i}" class="mini" style="width:64px;flex:none">${animSVG(ex)}</a><a href="#ex-${ex.i}" style="flex:1;color:inherit;font-weight:700;text-transform:capitalize">${esc(ex.n)}</a><button class="ico" data-xm="${ei}" aria-label="Exercise menu">⋯</button></div>
+  ${A.entries.map((e,ei)=>{const ex=EXI[e.id];if(!ex)return'';const pb=bestFor(e.id);return`<div class="card"><div class="row" style="flex-wrap:nowrap"><span class="mini" style="width:44px">${miniMap(ex)}</span><a href="#ex-${ex.i}" style="flex:1;color:inherit;font-weight:700;text-transform:capitalize">${esc(ex.n)}</a><button class="ico" data-xm="${ei}" aria-label="Exercise menu">⋯</button></div>
    ${e.sug?`<p class="sug ${e.sug.k}">${esc(e.sug.msg)}</p>`:''}
    <p class="small mute" style="margin:4px 0 0">${e.target?`Target ${esc(e.target)}${/[a-z]/i.test(e.target)?'':(ex.h?' sec':' reps')} · `:''}Rest ${e.rest}s${pb.e?` · Best ${pb.w}×${pb.r}`:''}</p>
    <div class="hdr"><span>Set</span><span>${ex.h||ex.q==='body weight'?`Extra ${u}`:u}</span><span>${ex.h?'Seconds':'Reps'}</span><span>Done</span></div>
    ${e.sets.map((s,si)=>`<div class="set ${s.done?'done':''}"><span class="n">${si+1}</span><input type="number" inputmode="decimal" step="0.5" min="0" data-e="${ei}" data-s="${si}" data-k="w" value="${esc(s.w)}" aria-label="Weight set ${si+1}"><input type="number" inputmode="numeric" min="0" data-e="${ei}" data-s="${si}" data-k="r" value="${esc(s.r)}" aria-label="Reps set ${si+1}"><button class="ck" data-e="${ei}" data-s="${si}" aria-label="Mark set ${si+1} done">${s.done?'✓':''}</button></div>`).join('')}
    <div class="row" style="margin-top:10px"><button class="btn sm" data-add="${ei}">+ Add set</button>${e.sets.length>1?`<button class="btn sm ghost" data-del="${ei}">− Remove last set</button>`:''}</div></div>`}).join('')}
   <button class="btn blue wide" id="wadd">+ Add exercise</button><p></p><button class="btn wide ghost" id="wdis" style="color:var(--red)">Discard workout</button>`;
-  animMount($('#app'));
   const tick=()=>{const c=$('#clk');if(c)c.textContent=`${fmtT((Date.now()-A.start)/1000)} elapsed`};tick();clockH=setInterval(tick,1000);
   const app=$('#app');
   app.querySelectorAll('input[data-k]').forEach(i=>i.oninput=()=>{A.entries[i.dataset.e].sets[i.dataset.s][i.dataset.k]=i.value;save()});
