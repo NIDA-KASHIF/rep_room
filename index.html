@@ -1101,6 +1101,88 @@ function skel(pat,p){
   const mv=q=>[q[0]+dx,q[1]+dy];
   return{H:mv(H),Sh:mv(Sh),Hd:mv(Hd),a1:s.a1.map(mv),a2:s.a2.map(mv),l1:s.l1.map(mv),l2:s.l2.map(mv)};
 }
+/* ---------- front-view figure for side-to-side movements ---------- */
+const PF_=o=>Object.assign({ua:6,fa:6,al:1,la:3,lr:3,lean:0,sh:0,dy:0},o);
+Object.assign(PAT,{
+ fraise:{view:'front',m:'feet',k:[PF_({ua:8,fa:12}),PF_({ua:90,fa:95})]},
+ fohp:{view:'front',m:'feet',k:[PF_({ua:85,fa:178}),PF_({ua:165,fa:172})]},
+ fohps:{view:'front',m:'hip',at:[100,58],seat:1,k:[PF_({ua:85,fa:178}),PF_({ua:165,fa:172})]},
+ ffly:{view:'front',m:'feet',k:[PF_({ua:88,fa:92}),PF_({ua:88,fa:92,al:-.32})]},
+ fsfly:{view:'front',m:'hip',at:[100,58],seat:1,k:[PF_({ua:88,fa:92}),PF_({ua:88,fa:92,al:-.32})]},
+ frevfly:{view:'front',m:'feet',k:[PF_({ua:88,fa:92,al:-.3}),PF_({ua:88,fa:92})]},
+ fjacks:{view:'front',m:'feet',d:.45,k:[PF_({ua:6,fa:6,la:3,lr:3}),PF_({ua:168,fa:174,la:17,lr:17,dy:5})]},
+ fpulldown:{view:'front',m:'hip',at:[100,62],seat:1,cabc:1,k:[PF_({ua:152,fa:158}),PF_({ua:62,fa:176})]},
+ fpullup:{view:'front',m:'hands',at:[100,174],bar:1,k:[PF_({ua:158,fa:162}),PF_({ua:60,fa:178})]},
+ fuprow:{view:'front',m:'feet',k:[PF_({ua:6,fa:-6}),PF_({ua:82,fa:-140})]},
+ fabd:{view:'front',m:'feet',k:[PF_({}),PF_({lr:34})]},
+ fadd:{view:'front',m:'feet',k:[PF_({lr:28}),PF_({})]},
+ fshrug:{view:'front',m:'feet',k:[PF_({}),PF_({sh:6})]},
+ fbend:{view:'front',m:'feet',k:[PF_({lean:-4}),PF_({lean:22})]}});
+PAT.fly.k[1]=P_({T:-90,TH:80,SH:0,UA:178,FA:178,al:.12});
+Object.assign(PATN,{fraise:'Lateral raise',fohp:'Shoulder press',fohps:'Seated shoulder press',ffly:'Chest fly',fsfly:'Chest fly',frevfly:'Rear delt fly',fjacks:'Jumping jacks',fpulldown:'Lat pulldown',fpullup:'Pull-up',fuprow:'Upright row',fabd:'Hip abduction',fadd:'Hip adduction',fshrug:'Shrug',fbend:'Side bend'});
+const _patOf=patOf;
+patOf=function(ex){const p=_patOf(ex),n=ex.n.toLowerCase();
+  if(p==='raise')return /front raise|\by raise/.test(n)?'raise':'fraise';
+  if(p==='ohp')return /shoulder press|overhead press|military|arnold|push press|dumbbell.*press/.test(n)?'fohp':'ohp';
+  if(p==='ohps')return'fohps';
+  if(p==='mfly')return /seated|lever|pec deck|machine/.test(n)?'fsfly':'ffly';
+  if(p==='revfly')return /row/.test(n)?'revfly':'frevfly';
+  if(p==='jacks')return'fjacks';if(p==='pulldown')return /one arm|single/.test(n)?'pulldown':'fpulldown';
+  if(p==='pullup')return /dead hang|inverse|l-pull/.test(n)?'pullup':'fpullup';
+  if(p==='uprow')return'fuprow';if(p==='shrug')return'fshrug';
+  if(p==='kick'){if(/adduct/.test(n))return'fadd';if(/abduct|side leg|side kick|fire hydrant/.test(n))return'fabd'}
+  if(/side bend|lateral flexion|oblique bend/.test(n))return'fbend';
+  return p};
+const dF=(a,s)=>{const r=a*Math.PI/180;return[s*Math.sin(r),-Math.cos(r)]};
+function skelF(pat,p){
+  const lean=p.lean*Math.PI/180,up=[Math.sin(lean),Math.cos(lean)],side=[Math.cos(lean),-Math.sin(lean)];
+  const H=[0,0],Tl=AL.T,ShC=[H[0]+up[0]*Tl,H[1]+up[1]*Tl],Hd=[ShC[0]+up[0]*(AL.N+AL.HR*.6),ShC[1]+up[1]*(AL.N+AL.HR*.6)];
+  const sides=[-1,1].map(s=>{const sh=[ShC[0]+side[0]*13*s,ShC[1]+side[1]*13*s+p.sh];
+    const d1=dF(p.ua,s),E=[sh[0]+d1[0]*AL.UA*p.al,sh[1]+d1[1]*AL.UA*Math.abs(p.al)],d2=dF(p.fa,s),Hn=[E[0]+d2[0]*AL.FA*p.al,E[1]+d2[1]*AL.FA*Math.abs(p.al)];
+    const hp=[H[0]+s*7,H[1]],la=s>0?p.lr:p.la,dl=dF(la,s);let K,A;
+    if(pat.seat){K=[hp[0]+s*2,hp[1]-6];A=[K[0]+s*2,K[1]-AL.SH]}else{K=[hp[0]+dl[0]*AL.TH,hp[1]+dl[1]*AL.TH];A=[K[0]+dl[0]*AL.SH,K[1]+dl[1]*AL.SH]}
+    return{s,sh,E,Hn,hp,K,A,T:[A[0]+s*7,A[1]-2]}});
+  let dx=0,dy=0;
+  if(pat.m==='feet'){dx=100;dy=-Math.min(...sides.flatMap(q=>[q.A[1]-3,q.T[1]-2]))+(p.dy||0)}
+  else if(pat.m==='hands'){dx=pat.at[0];dy=pat.at[1]-sides[0].Hn[1]}
+  else{dx=pat.at[0];dy=pat.at[1]}
+  const mv=q=>[q[0]+dx,q[1]+dy];
+  return{H:mv(H),ShC:mv(ShC),Hd:mv(Hd),sides:sides.map(q=>({s:q.s,sh:mv(q.sh),E:mv(q.E),Hn:mv(q.Hn),hp:mv(q.hp),K:mv(q.K),A:mv(q.A),T:mv(q.T)}))};
+}
+function drawFront(A,t){
+  const multi=A.pat.loop||A.pat.k.length>2;const e=multi?.5+.5*Math.sin(t/300):progE(A.mode,t),p=multi?poseAt(A.pat,t):poseE(A.pat,e);
+  const s=skelF(A.pat,p),P=A.P;
+  const sk=(pts,w,o=1)=>`<path d="M${pts.map(q=>{const c=SP(q);return fx(c[0])+' '+fx(c[1])}).join('L')}" style="fill:none;stroke:var(--muscle);stroke-width:${w};stroke-linecap:round;stroke-linejoin:round;opacity:${o}"/>`;
+  const [l,r]=s.sides;let b='';
+  for(const q of s.sides)b+=sk([q.hp,q.K],14)+sk([q.K,q.A],10)+sk([q.A,q.T],5);
+  const tor=[l.sh,r.sh,r.hp,l.hp].map(SP);const pad=4;
+  b+=`<path d="M${fx(tor[0][0]-pad)} ${fx(tor[0][1])}L${fx(tor[1][0]+pad)} ${fx(tor[1][1])}L${fx(tor[2][0]+3)} ${fx(tor[2][1]+4)}L${fx(tor[3][0]-3)} ${fx(tor[3][1]+4)}Z" style="fill:var(--muscle);stroke:var(--muscle);stroke-width:8;stroke-linejoin:round"/>`;
+  const hd=SP(s.Hd);b+=sk([s.ShC,[s.ShC[0],s.ShC[1]+6]],9)+`<circle cx="${fx(hd[0])}" cy="${fx(hd[1])}" r="${AL.HR+1}" style="fill:var(--muscle)"/>`;
+  if(A.fem)b+=`<path d="M${fx(hd[0]-9)} ${fx(hd[1]-2)}Q${fx(hd[0])} ${fx(hd[1]-14)} ${fx(hd[0]+9)} ${fx(hd[1]-2)}" style="fill:none;stroke:var(--muscle);stroke-width:4"/>`;
+  for(const q of s.sides)b+=sk([q.sh,q.E],10)+sk([q.E,q.Hn],8);
+  P.far.innerHTML='';P.body.innerHTML=b;P.near.innerHTML='';
+  const el=(c,rx,ry,rot=0)=>{const C=SP(c);return`<ellipse cx="${fx(C[0])}" cy="${fx(C[1])}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${fx(C[0])} ${fx(C[1])})"/>`};
+  const lerp=(a,b2,f)=>[a[0]+(b2[0]-a[0])*f,a[1]+(b2[1]-a[1])*f];
+  const ang=(a,b2)=>-Math.atan2(b2[1]-a[1],b2[0]-a[0])*180/Math.PI;
+  const both=f=>s.sides.map(f).join('');
+  const M={chest:()=>both(q=>el(lerp(s.ShC,q.sh,.48).map((v,i)=>i?v-8:v),6.5,5)),abs:()=>el(lerp(s.H,s.ShC,.32),5,10),back:()=>both(q=>el(lerp(q.hp,q.sh,.6).map((v,i)=>i?v:v+q.s*3),3.2,11)),low:()=>el(lerp(s.H,s.ShC,.2),5,5),
+    trap:()=>both(q=>el(lerp(s.ShC,q.sh,.45).map((v,i)=>i?v+3:v),5,2.6)),delt:()=>both(q=>el(q.sh,5.8,5.8)),bic:()=>both(q=>el(lerp(q.sh,q.E,.5),3.4,8,ang(q.sh,q.E)+90)),tri:()=>both(q=>el(lerp(q.sh,q.E,.5).map((v,i)=>i?v:v+q.s*2),3,8,ang(q.sh,q.E)+90)),
+    fore:()=>both(q=>el(lerp(q.E,q.Hn,.4),2.6,7,ang(q.E,q.Hn)+90)),quad:()=>both(q=>el(lerp(q.hp,q.K,.5),5,12,ang(q.hp,q.K)+90)),thigh:()=>both(q=>el(lerp(q.hp,q.K,.45).map((v,i)=>i?v:v+q.s*(A.pat===PAT.fadd?-3:3)),3,11,ang(q.hp,q.K)+90)),
+    glute:()=>both(q=>el(lerp(q.hp,q.K,.1).map((v,i)=>i?v:v+q.s*5),4,6)),ham:()=>both(q=>el(lerp(q.hp,q.K,.5),3,10,ang(q.hp,q.K)+90)),calf:()=>both(q=>el(lerp(q.K,q.A,.35),3.4,9,ang(q.K,q.A)+90)),shin:()=>both(q=>el(lerp(q.K,q.A,.45),2.2,9,ang(q.K,q.A)+90)),
+    heart:()=>{const c=SP(lerp(s.H,s.ShC,.72)),k=1.5+.3*Math.sin(t/170);return`<path d="M0 3C-6-3-3-8 0-5C3-8 6-3 0 3Z" transform="translate(${fx(c[0]+4)} ${fx(c[1])}) scale(${k.toFixed(2)})"/>`}};
+  let h='';A.warm.forEach(k=>{if(M[k])h+=`<g style="fill:var(--yel);opacity:.85">${M[k]()}</g>`});
+  A.hot.forEach(k=>{if(M[k])h+=`<g style="fill:var(--red);opacity:${(.75+.25*e).toFixed(2)};filter:drop-shadow(0 0 ${(e*3).toFixed(1)}px var(--red))">${M[k]()}</g>`});
+  P.mus.innerHTML=h;
+  const D='var(--fg,#888)';let q='';const h1=SP(l.Hn),h2=SP(r.Hn);
+  if(A.pat.cabc){const c=[(h1[0]+h2[0])/2,(h1[1]+h2[1])/2];q+=`<line x1="${fx(h1[0]-8)}" y1="${fx(h1[1])}" x2="${fx(h2[0]+8)}" y2="${fx(h2[1])}" stroke="${D}" stroke-width="3" stroke-linecap="round"/><line x1="${fx(c[0])}" y1="${fx(c[1])}" x2="100" y2="4" stroke="${D}" stroke-width="1.2" opacity=".7"/><circle cx="100" cy="6" r="4" fill="${D}" opacity=".7"/>`}
+  else if(A.eq==='cab')[[h1,8],[h2,192]].forEach(([c,x])=>q+=`<line x1="${fx(c[0])}" y1="${fx(c[1])}" x2="${x}" y2="${A.pat===PAT.fraise?GY-4:14}" stroke="${D}" stroke-width="1.2" opacity=".7"/>`);
+  else if(A.eq==='band'){const f1=SP(l.A),f2=SP(r.A);q+=`<path d="M${fx(h1[0])} ${fx(h1[1])}L${fx(f1[0])} ${fx(f1[1])}M${fx(h2[0])} ${fx(h2[1])}L${fx(f2[0])} ${fx(f2[1])}" stroke="var(--green)" stroke-width="2" opacity=".8"/>`}
+  if(A.eq==='bar'&&!A.pat.bar)q+=`<line x1="${fx(Math.min(h1[0],h2[0])-16)}" y1="${fx(h1[1])}" x2="${fx(Math.max(h1[0],h2[0])+16)}" y2="${fx(h2[1])}" stroke="${D}" stroke-width="3.5" stroke-linecap="round"/>`+[Math.min(h1[0],h2[0])-14,Math.max(h1[0],h2[0])+14].map(x=>`<rect x="${fx(x-3)}" y="${fx(h1[1]-10)}" width="6" height="20" rx="2" fill="${D}"/>`).join('');
+  else if(A.eq==='db'||(A.pat===PAT.fbend&&!A.eq))for(const c of(A.pat===PAT.fbend?[h2]:[h1,h2]))q+=`<rect x="${fx(c[0]-3.5)}" y="${fx(c[1]-7)}" width="7" height="14" rx="3" fill="${D}" opacity=".85"/>`;
+  else if(A.eq==='kb')for(const c of[h1,h2])q+=`<circle cx="${fx(c[0])}" cy="${fx(c[1]+8)}" r="6" fill="${D}"/>`;
+  else if(A.eq==='mach')for(const c of[h1,h2])q+=`<rect x="${fx(c[0]-3)}" y="${fx(c[1]-6)}" width="6" height="12" rx="2" fill="${D}" opacity=".7"/>`;
+  P.pr.innerHTML=q;
+}
 const GY=184,fx=v=>v.toFixed(1);
 const SP=q=>[q[0],GY-q[1]];
 function capP(a,b,r1,r2){a=SP(a);b=SP(b);const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||.01,nx=-dy/L,ny=dx/L;
@@ -1138,7 +1220,8 @@ function animMount(root){
     const q=ex.q,eq=/barbell|smith|trap bar|landmine/.test(q)?'bar':q==='dumbbell'?'db':q==='kettlebell'?'kb':/cable/.test(q)?'cab':/band/.test(q)?'band':/lever|sled|assisted/.test(q)?'mach':q==='medicine ball'||q==='stability ball'?'ball':q==='weight plate'?'plate':'';
     const L='var(--line)',F='var(--mute,#888)';let bg=`<line x1="4" x2="196" y1="${GY}" y2="${GY}" stroke="${L}" stroke-width="2"/>`;
     if(pat.bench)bg+=`<rect x="${pat.at[0]-58}" y="${GY-pat.at[1]+5}" width="76" height="7" rx="3" fill="${L}"/><rect x="${pat.at[0]-24}" y="${GY-pat.at[1]+11}" width="5" height="${pat.at[1]-11}" fill="${L}"/>`;
-    if(pat.seat)bg+=`<rect x="${pat.at[0]-16}" y="${GY-pat.at[1]+6}" width="30" height="6" rx="3" fill="${L}"/><rect x="${pat.at[0]-3}" y="${GY-pat.at[1]+12}" width="5" height="${pat.at[1]-12}" fill="${L}"/><rect x="${pat.at[0]-22}" y="${GY-pat.at[1]-46}" width="5" height="52" rx="2" fill="${L}"/>`;
+    if(pat.seat&&pat.view==='front')bg+=`<rect x="${pat.at[0]-30}" y="${GY-pat.at[1]-50}" width="60" height="56" rx="6" fill="var(--line)" opacity=".6"/><rect x="${pat.at[0]-24}" y="${GY-pat.at[1]+6}" width="48" height="7" rx="3" fill="var(--line)"/><rect x="${pat.at[0]-3}" y="${GY-pat.at[1]+13}" width="6" height="${pat.at[1]-13}" fill="var(--line)"/>`;
+    else if(pat.seat)bg+=`<rect x="${pat.at[0]-16}" y="${GY-pat.at[1]+6}" width="30" height="6" rx="3" fill="${L}"/><rect x="${pat.at[0]-3}" y="${GY-pat.at[1]+12}" width="5" height="${pat.at[1]-12}" fill="${L}"/><rect x="${pat.at[0]-22}" y="${GY-pat.at[1]-46}" width="5" height="52" rx="2" fill="${L}"/>`;
     if(pat.bar)bg+=`<line x1="${pat.at[0]-30}" x2="${pat.at[0]+30}" y1="${GY-pat.at[1]}" y2="${GY-pat.at[1]}" stroke="${F}" stroke-width="3" stroke-linecap="round"/>`;
     if(pat.bars)bg+=`<line x1="${pat.at[0]-22}" x2="${pat.at[0]+22}" y1="${GY-pat.at[1]+3}" y2="${GY-pat.at[1]+3}" stroke="${F}" stroke-width="3" stroke-linecap="round"/><line x1="${pat.at[0]+18}" x2="${pat.at[0]+18}" y1="${GY-pat.at[1]+3}" y2="${GY}" stroke="${L}" stroke-width="4"/>`;
     if(pat.tread)bg+=`<rect x="40" y="${GY-5}" width="120" height="6" rx="3" fill="${L}"/>`;
@@ -1148,7 +1231,7 @@ function animMount(root){
     svg.innerHTML=bg+`<g data-p="far" opacity=".45"></g><g data-p="body"></g><g data-p="mus"></g><g data-p="near"></g><g data-p="pr"></g>`;
     const P={};svg.querySelectorAll('[data-p]').forEach(e=>P[e.dataset.p]=e);
     const fem=(S.settings&&S.settings.body)==='female';
-    const f0=skel(pat,poseE(pat,0)),anc=pat.cab==='hi'?[f0.a1[1][0]+(pat.m==='feet'?14:6),188]:pat.cab==='front'?[196,f0.a1[1][1]]:eq==='cab'?[f0.a1[1][0]+30,188]:null;
+    const f0=pat.view==='front'?null:skel(pat,poseE(pat,0)),anc=!f0?null:pat.cab==='hi'?[f0.a1[1][0]+(pat.m==='feet'?14:6),188]:pat.cab==='front'?[196,f0.a1[1][1]]:eq==='cab'?[f0.a1[1][0]+30,188]:null;
     ARS.add({svg,pat,P,hot,warm,eq,anc,fem,mode:svg.dataset.mode,t0:performance.now()});
     if(!ARF)ARF=requestAnimationFrame(animTick);
   });
@@ -1160,6 +1243,7 @@ function animTick(now){
   if(ARS.size)ARF=requestAnimationFrame(animTick);
 }
 function animDraw(A,t){
+  if(A.pat.view==='front')return drawFront(A,t);
   const multi=A.pat.loop||A.pat.k.length>2;let p,e;
   if(multi){p=A.mode==='A'?poseE(A.pat,0):poseAt(A.pat,t);e=.5+.5*Math.sin(t/300)}else{e=progE(A.mode,t);p=poseE(A.pat,e)}
   const s=skel(A.pat,p),P=A.P;
